@@ -104,3 +104,18 @@ Usa contraseñas largas y distintas en cada ambiente.
 - `precioUnitario` es opcional en cada línea (descuentos o precios especiales).
 - Responde con el total, la utilidad real (usando el costo promedio vigente) y la existencia restante.
 - 422 si no hay inventario suficiente o la presentación no se vende; 404 si no existe.
+
+## Consultas y reportes
+
+**Inventario actual:** `GET /api/productos`
+
+Devuelve cada producto con su costo promedio, existencia en piezas, valor del inventario y, por presentación,
+cuántas unidades completas hay disponibles (por ejemplo, 11 six-packs). Parámetro opcional: `?incluirInactivos=true`.
+
+**Utilidad del día:** `GET /api/reportes/utilidad-diaria?fecha=2026-12-04`
+
+- Si omites `fecha`, usa el día de hoy.
+- Incluye: total vendido, costo de lo vendido, utilidad, margen %, ventas por método de pago y por presentación.
+- Las compras del día se muestran aparte (`totalCompras`): son inversión en inventario, no se restan de la utilidad.
+- El "día" se calcula con la zona horaria del negocio (`Negocio:ZonaHoraria` en `appsettings.json`,
+  por defecto `America/Mexico_City`), aunque las fechas se guardan en UTC.

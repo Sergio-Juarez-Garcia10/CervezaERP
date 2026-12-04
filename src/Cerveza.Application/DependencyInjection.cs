@@ -1,4 +1,5 @@
 using Cerveza.Application.Compras.RegistrarCompra;
+using Cerveza.Application.Reportes.UtilidadDiaria;
 using Cerveza.Application.Ventas.RegistrarVenta;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,6 +12,7 @@ public static class DependencyInjection
     {
         services.AddScoped<IRegistrarCompraHandler, RegistrarCompraHandler>();
         services.AddScoped<IRegistrarVentaHandler, RegistrarVentaHandler>();
+        services.AddScoped<IObtenerReporteUtilidadDiariaHandler, ObtenerReporteUtilidadDiariaHandler>();
         return services;
     }
 }

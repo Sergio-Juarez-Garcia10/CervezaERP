@@ -1,4 +1,6 @@
 using Cerveza.Application.Abstracciones;
+using Cerveza.Application.Tiempo;
+using Cerveza.Infrastructure.Consultas;
 using Cerveza.Infrastructure.Persistencia;
 using Cerveza.Infrastructure.Repositorios;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +31,25 @@ public static class DependencyInjection
         services.AddScoped<ICompraRepository, CompraRepository>();
         services.AddScoped<IVentaRepository, VentaRepository>();
         services.AddScoped<IMovimientoInventarioRepository, MovimientoInventarioRepository>();
+
+        // Lado de lectura (consultas y reportes)
+        services.AddScoped<IConsultaProductos, ConsultaProductos>();
+        services.AddScoped<IReporteQueries, ReporteQueries>();
+
+        // Zona horaria del negocio: los reportes se piden por día local, las fechas se guardan en UTC.
+        var zonaId = configuration["Negocio:ZonaHoraria"] ?? "America/Mexico_City";
+        services.AddSingleton<IRelojNegocio>(_ =>
+        {
+            try
+            {
+                return new RelojNegocio(TimeZoneInfo.FindSystemTimeZoneById(zonaId));
+            }
+            catch (TimeZoneNotFoundException)
+            {
+                throw new InvalidOperationException(
+                    $"La zona horaria '{zonaId}' no existe en este equipo. Revisa 'Negocio:ZonaHoraria' en appsettings.json.");
+            }
+        });
 
         return services;
     }
