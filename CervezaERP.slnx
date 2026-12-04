@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Cerveza.Domain/Cerveza.Domain.csproj" />
+    <Project Path="src/Cerveza.Application/Cerveza.Application.csproj" />
+    <Project Path="src/Cerveza.Infrastructure/Cerveza.Infrastructure.csproj" />
+    <Project Path="src/Cerveza.Api/Cerveza.Api.csproj" />
+  </Folder>
+</Solution>

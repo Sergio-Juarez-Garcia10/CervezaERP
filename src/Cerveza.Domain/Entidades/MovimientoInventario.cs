@@ -1,0 +1,55 @@
+using Cerveza.Domain.Common;
+using Cerveza.Domain.Enums;
+using Cerveza.Domain.Exceptions;
+
+namespace Cerveza.Domain.Entidades;
+
+/// <summary>Kardex: cada entrada o salida de piezas. Positivo entra, negativo sale.</summary>
+public class MovimientoInventario : EntidadBase
+{
+    protected MovimientoInventario() { } // EF Core
+
+    private MovimientoInventario(
+        long productoId, TipoMovimiento tipo, int piezas, decimal costoPorPieza,
+        long? referenciaId, string? notas, DateTimeOffset? fecha)
+    {
+        if (piezas == 0)
+            throw new ReglaDeNegocioException("Un movimiento no puede tener cero piezas.");
+        if (costoPorPieza < 0)
+            throw new ReglaDeNegocioException("El costo no puede ser negativo.");
+
+        ProductoId = productoId;
+        Tipo = tipo;
+        Piezas = piezas;
+        CostoPorPieza = costoPorPieza;
+        ReferenciaId = referenciaId;
+        Notas = string.IsNullOrWhiteSpace(notas) ? null : notas.Trim();
+        Fecha = (fecha ?? DateTimeOffset.UtcNow).ToUniversalTime();
+    }
+
+    public long ProductoId { get; private set; }
+    public DateTimeOffset Fecha { get; private set; }
+    public TipoMovimiento Tipo { get; private set; }
+    public int Piezas { get; private set; }
+    public decimal CostoPorPieza { get; private set; }
+    public long? ReferenciaId { get; private set; }
+    public string? Notas { get; private set; }
+
+    public static MovimientoInventario PorCompra(
+        long productoId, int piezas, decimal costoPorPieza, long compraId, DateTimeOffset? fecha = null)
+        => new(productoId, TipoMovimiento.Compra, Math.Abs(piezas), costoPorPieza, compraId, null, fecha);
+
+    public static MovimientoInventario PorVenta(
+        long productoId, int piezas, decimal costoPorPieza, long ventaId, DateTimeOffset? fecha = null)
+        => new(productoId, TipoMovimiento.Venta, -Math.Abs(piezas), costoPorPieza, ventaId, null, fecha);
+
+    /// <param name="piezas">Positivo si sobran piezas, negativo si faltan.</param>
+    public static MovimientoInventario PorAjuste(
+        long productoId, int piezas, decimal costoPorPieza, string notas, DateTimeOffset? fecha = null)
+        => new(productoId, TipoMovimiento.Ajuste, piezas, costoPorPieza, null, notas, fecha);
+
+    /// <param name="piezas">Piezas perdidas (rotas, caducadas, robadas). Se registran como salida.</param>
+    public static MovimientoInventario PorMerma(
+        long productoId, int piezas, decimal costoPorPieza, string notas, DateTimeOffset? fecha = null)
+        => new(productoId, TipoMovimiento.Merma, -Math.Abs(piezas), costoPorPieza, null, notas, fecha);
+}
