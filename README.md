@@ -19,8 +19,8 @@ Api  ──►  Application  ──►  Domain
 
 1. Instala el SDK de .NET 10 y PostgreSQL.
 2. Crea la base y ejecuta `schema.sql`.
-3. Ajusta la cadena de conexión en `src/Cerveza.Api/appsettings.json`
-   (en producción usa variables de entorno o user-secrets, nunca contraseñas en el repo).
+3. Configura la contraseña de la base de datos (ver "Secretos" más abajo).
+   `appsettings.json` no lleva contraseñas reales.
 4. Desde esta carpeta:
 
 ```
@@ -64,3 +64,23 @@ dotnet test
 
 `presentacionId: 1` es la Charola de Modelo Especial (datos iniciales de `schema.sql`).
 Errores: 404 si la presentación no existe, 422 si se rompe una regla de negocio.
+
+## Secretos (contraseña de la base de datos)
+
+Nunca se guardan contraseñas en el repositorio. `appsettings.json` trae un valor de ejemplo
+(`CONFIGURAR_EN_USER_SECRETS`) y la aplicación se niega a arrancar si no se reemplaza.
+
+**Desarrollo (tu equipo):** usa user-secrets. Se guardan fuera del repo, en tu perfil de usuario.
+
+```
+cd src/Cerveza.Api
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=beerbusiness;Username=postgres;Password=TU_CONTRASENA"
+```
+
+**Servidor / producción:** usa una variable de entorno (el doble guion bajo equivale a `:`).
+
+```
+ConnectionStrings__Default="Host=...;Port=5432;Database=...;Username=...;Password=..."
+```
+
+Usa contraseñas largas y distintas en cada ambiente.

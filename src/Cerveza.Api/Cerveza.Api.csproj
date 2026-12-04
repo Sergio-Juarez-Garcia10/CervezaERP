@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>743a480d-7f91-443e-ba46-d8589a155348</UserSecretsId>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Cerveza.Application\Cerveza.Application.csproj" />
     <ProjectReference Include="..\Cerveza.Infrastructure\Cerveza.Infrastructure.csproj" />

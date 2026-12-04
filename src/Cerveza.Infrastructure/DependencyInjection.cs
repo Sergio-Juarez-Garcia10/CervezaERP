@@ -14,6 +14,12 @@ public static class DependencyInjection
         var cadenaConexion = configuration.GetConnectionString("Default")
             ?? throw new InvalidOperationException("Falta la cadena de conexión 'Default'.");
 
+        if (cadenaConexion.Contains("CONFIGURAR_EN_USER_SECRETS", StringComparison.Ordinal))
+            throw new InvalidOperationException(
+                "La contraseña de la base de datos no está configurada. " +
+                "Usa 'dotnet user-secrets' (desarrollo) o la variable de entorno ConnectionStrings__Default (servidor). " +
+                "Consulta el README.");
+
         services.AddDbContext<AppDbContext>(opciones =>
             opciones.UseNpgsql(cadenaConexion).UseSnakeCaseNamingConvention());
 
