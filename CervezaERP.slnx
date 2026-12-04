@@ -5,4 +5,7 @@
     <Project Path="src/Cerveza.Infrastructure/Cerveza.Infrastructure.csproj" />
     <Project Path="src/Cerveza.Api/Cerveza.Api.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Cerveza.Tests/Cerveza.Tests.csproj" />
+  </Folder>
 </Solution>

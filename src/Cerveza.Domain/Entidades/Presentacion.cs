@@ -36,6 +36,13 @@ public class Presentacion : EntidadBase
     public bool SeVende { get; private set; }
     public bool Activo { get; private set; } = true;
 
+    /// <summary>Mantiene la relación consistente en memoria (EF Core la completa solo al leer de la BD).</summary>
+    internal void AsignarProducto(Producto producto)
+    {
+        Producto = producto;
+        ProductoId = producto.Id;
+    }
+
     public int PiezasPara(int cantidad)
     {
         if (cantidad <= 0)

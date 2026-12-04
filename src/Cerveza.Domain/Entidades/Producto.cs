@@ -36,6 +36,7 @@ public class Producto : EntidadBase
         if (_presentaciones.Any(p => p.Nombre.Equals(presentacion.Nombre, StringComparison.OrdinalIgnoreCase)))
             throw new ReglaDeNegocioException($"Ya existe la presentación '{presentacion.Nombre}'.");
 
+        presentacion.AsignarProducto(this);
         _presentaciones.Add(presentacion);
         return presentacion;
     }

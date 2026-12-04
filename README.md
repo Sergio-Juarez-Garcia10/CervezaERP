@@ -42,3 +42,25 @@ dotnet sln add src/Cerveza.Domain src/Cerveza.Application src/Cerveza.Infrastruc
 - El esquema de la base lo controla `schema.sql`. No ejecutes migraciones de EF sobre esta base.
 - `creado_en` y `actualizado_en` los maneja PostgreSQL; EF Core solo los lee.
 - El inventario siempre se guarda en piezas.
+
+## Pruebas
+
+```
+dotnet test
+```
+
+## Registrar una compra
+
+`POST /api/compras`
+
+```json
+{
+  "notas": "Compra de la semana",
+  "detalles": [
+    { "presentacionId": 1, "cantidad": 3, "costoUnitario": 400 }
+  ]
+}
+```
+
+`presentacionId: 1` es la Charola de Modelo Especial (datos iniciales de `schema.sql`).
+Errores: 404 si la presentación no existe, 422 si se rompe una regla de negocio.
