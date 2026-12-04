@@ -84,3 +84,23 @@ ConnectionStrings__Default="Host=...;Port=5432;Database=...;Username=...;Passwor
 ```
 
 Usa contraseñas largas y distintas en cada ambiente.
+
+## Registrar una venta
+
+`POST /api/ventas`
+
+```json
+{
+  "metodoPago": "Efectivo",
+  "detalles": [
+    { "presentacionId": 2, "cantidad": 1 },
+    { "presentacionId": 3, "cantidad": 2 }
+  ]
+}
+```
+
+- `presentacionId: 2` es el Six-pack ($140) y `3` la Pieza ($24) de los datos iniciales.
+- `metodoPago`: `Efectivo` (por defecto), `Transferencia` o `Tarjeta`.
+- `precioUnitario` es opcional en cada línea (descuentos o precios especiales).
+- Responde con el total, la utilidad real (usando el costo promedio vigente) y la existencia restante.
+- 422 si no hay inventario suficiente o la presentación no se vende; 404 si no existe.
