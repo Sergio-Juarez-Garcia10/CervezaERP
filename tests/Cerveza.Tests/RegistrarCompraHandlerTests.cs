@@ -36,7 +36,7 @@ public class RegistrarCompraHandlerTests
     [Fact]
     public async Task Tres_charolas_a_400_dejan_72_piezas_a_16_6667()
     {
-        var resultado = await _handler.EjecutarAsync(Comando(new(CharolaId, 3, 400m)));
+        var resultado = await _handler.EjecutarAsync(Comando(new DetalleCompraComando(CharolaId, 3, 400m)));
 
         Assert.Equal(1200m, resultado.Total);
         var linea = Assert.Single(resultado.Detalles);
@@ -52,9 +52,9 @@ public class RegistrarCompraHandlerTests
     [Fact]
     public async Task Segunda_compra_calcula_el_costo_promedio_ponderado()
     {
-        await _handler.EjecutarAsync(Comando(new(CharolaId, 3, 400m)));   // 72 piezas a 16.6667
+        await _handler.EjecutarAsync(Comando(new DetalleCompraComando(CharolaId, 3, 400m)));   // 72 piezas a 16.6667
 
-        var resultado = await _handler.EjecutarAsync(Comando(new(CharolaId, 2, 450m))); // 48 piezas a 18.75
+        var resultado = await _handler.EjecutarAsync(Comando(new DetalleCompraComando(CharolaId, 2, 450m))); // 48 piezas a 18.75
 
         var linea = Assert.Single(resultado.Detalles);
         Assert.Equal(120, linea.ExistenciaNueva);
@@ -65,14 +65,14 @@ public class RegistrarCompraHandlerTests
     public async Task Presentacion_inexistente_lanza_no_encontrado()
     {
         await Assert.ThrowsAsync<RecursoNoEncontradoException>(() =>
-            _handler.EjecutarAsync(Comando(new(999, 1, 400m))));
+            _handler.EjecutarAsync(Comando(new DetalleCompraComando(999, 1, 400m))));
     }
 
     [Fact]
     public async Task Presentacion_que_no_se_compra_lanza_regla_de_negocio()
     {
         await Assert.ThrowsAsync<ReglaDeNegocioException>(() =>
-            _handler.EjecutarAsync(Comando(new(SixPackId, 1, 100m))));
+            _handler.EjecutarAsync(Comando(new DetalleCompraComando(SixPackId, 1, 100m))));
     }
 
     [Fact]
