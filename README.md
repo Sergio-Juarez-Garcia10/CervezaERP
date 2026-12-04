@@ -119,3 +119,8 @@ cuántas unidades completas hay disponibles (por ejemplo, 11 six-packs). Paráme
 - Las compras del día se muestran aparte (`totalCompras`): son inversión en inventario, no se restan de la utilidad.
 - El "día" se calcula con la zona horaria del negocio (`Negocio:ZonaHoraria` en `appsettings.json`,
   por defecto `America/Mexico_City`), aunque las fechas se guardan en UTC.
+
+## Frontend
+
+La interfaz web está en `frontend/` (React + TypeScript + Vite). Consulta `frontend/README.md`
+para correrla junto con la API.
