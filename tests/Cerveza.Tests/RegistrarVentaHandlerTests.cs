@@ -15,6 +15,7 @@ public class RegistrarVentaHandlerTests
     private readonly FakeExistenciaRepository _existencias = new();
     private readonly FakeVentaRepository _ventas = new();
     private readonly FakeMovimientoRepository _movimientos = new();
+    private readonly FakeUsuarioActual _usuario = new() { Id = 9, NombreUsuario = "beto" };
     private readonly RegistrarVentaHandler _handler;
 
     public RegistrarVentaHandlerTests()
@@ -31,7 +32,7 @@ public class RegistrarVentaHandlerTests
         });
 
         _handler = new RegistrarVentaHandler(
-            productos, _existencias, _ventas, _movimientos, new FakeUnitOfWork());
+            productos, _existencias, _ventas, _movimientos, new FakeUnitOfWork(), _usuario);
     }
 
     /// <summary>Deja el producto con inventario y costo promedio, como si ya se hubieran hecho compras.</summary>
@@ -64,6 +65,17 @@ public class RegistrarVentaHandlerTests
         var movimiento = Assert.Single(_movimientos.Registrados);
         Assert.Equal(TipoMovimiento.Venta, movimiento.Tipo);
         Assert.Equal(-6, movimiento.Piezas);
+    }
+
+    [Fact]
+    public async Task La_venta_y_sus_movimientos_guardan_quien_la_registro()
+    {
+        await PrepararInventarioAsync(72);
+
+        await _handler.EjecutarAsync(Comando(new DetalleVentaComando(SixPackId, 1)));
+
+        Assert.Equal(9, Assert.Single(_ventas.Registradas).UsuarioId);
+        Assert.Equal(9, Assert.Single(_movimientos.Registrados).UsuarioId);
     }
 
     [Fact]

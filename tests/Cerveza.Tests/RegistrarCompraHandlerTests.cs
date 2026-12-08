@@ -16,6 +16,7 @@ public class RegistrarCompraHandlerTests
     private readonly FakeExistenciaRepository _existencias = new();
     private readonly FakeCompraRepository _compras = new();
     private readonly FakeMovimientoRepository _movimientos = new();
+    private readonly FakeUsuarioActual _usuario = new() { Id = 7, NombreUsuario = "ana", EsDueno = true };
     private readonly RegistrarCompraHandler _handler;
 
     public RegistrarCompraHandlerTests()
@@ -27,7 +28,7 @@ public class RegistrarCompraHandlerTests
             new Dictionary<long, Presentacion> { [CharolaId] = charola, [SixPackId] = sixPack });
 
         _handler = new RegistrarCompraHandler(
-            _productos, _existencias, _compras, _movimientos, new FakeUnitOfWork());
+            _productos, _existencias, _compras, _movimientos, new FakeUnitOfWork(), _usuario);
     }
 
     private static RegistrarCompraComando Comando(params DetalleCompraComando[] detalles)
@@ -59,6 +60,15 @@ public class RegistrarCompraHandlerTests
         var linea = Assert.Single(resultado.Detalles);
         Assert.Equal(120, linea.ExistenciaNueva);
         Assert.Equal(17.5000m, linea.CostoPromedioNuevo);
+    }
+
+    [Fact]
+    public async Task La_compra_y_sus_movimientos_guardan_quien_la_registro()
+    {
+        await _handler.EjecutarAsync(Comando(new DetalleCompraComando(CharolaId, 1, 400m)));
+
+        Assert.Equal(7, Assert.Single(_compras.Registradas).UsuarioId);
+        Assert.Equal(7, Assert.Single(_movimientos.Registrados).UsuarioId);
     }
 
     [Fact]

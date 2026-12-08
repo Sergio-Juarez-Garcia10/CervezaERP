@@ -16,14 +16,17 @@ public sealed class RegistrarCompraHandler : IRegistrarCompraHandler
     private readonly ICompraRepository _compras;
     private readonly IMovimientoInventarioRepository _movimientos;
     private readonly IUnitOfWork _unidadDeTrabajo;
+    private readonly IUsuarioActual _usuario;
 
     public RegistrarCompraHandler(
         IProductoRepository productos,
         IExistenciaRepository existencias,
         ICompraRepository compras,
         IMovimientoInventarioRepository movimientos,
-        IUnitOfWork unidadDeTrabajo)
+        IUnitOfWork unidadDeTrabajo,
+        IUsuarioActual usuario)
     {
+        _usuario = usuario;
         _productos = productos;
         _existencias = existencias;
         _compras = compras;
@@ -48,7 +51,7 @@ public sealed class RegistrarCompraHandler : IRegistrarCompraHandler
 
     private async Task<RegistrarCompraResultado> ProcesarAsync(RegistrarCompraComando comando, CancellationToken ct)
     {
-        var compra = new Compra(comando.Fecha, comando.Notas);
+        var compra = new Compra(comando.Fecha, comando.Notas, _usuario.Id);
         var existencias = new Dictionary<long, Existencia>();
         var entradas = new List<(long ProductoId, int Piezas, decimal CostoPorPieza)>();
         var lineas = new List<DetalleCompraResultado>();
@@ -87,7 +90,7 @@ public sealed class RegistrarCompraHandler : IRegistrarCompraHandler
         {
             await _movimientos.AgregarAsync(
                 MovimientoInventario.PorCompra(
-                    entrada.ProductoId, entrada.Piezas, entrada.CostoPorPieza, compra.Id, compra.Fecha), ct);
+                    entrada.ProductoId, entrada.Piezas, entrada.CostoPorPieza, compra.Id, compra.Fecha, _usuario.Id), ct);
         }
         await _unidadDeTrabajo.GuardarCambiosAsync(ct);
 

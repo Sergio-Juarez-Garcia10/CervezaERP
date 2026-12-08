@@ -27,6 +27,10 @@ public class VentaConfiguration : IEntityTypeConfiguration<Venta>
             .HasForeignKey(d => d.VentaId);
         builder.Navigation(v => v.Detalles).UsePropertyAccessMode(PropertyAccessMode.Field);
 
+        builder.HasOne<Usuario>()
+            .WithMany()
+            .HasForeignKey(v => v.UsuarioId);
+
         builder.Ignore(v => v.Utilidad);
         builder.HasIndex(v => v.Fecha);
         builder.ConfigurarAuditoria();

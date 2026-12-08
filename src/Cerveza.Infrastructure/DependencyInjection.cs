@@ -3,6 +3,7 @@ using Cerveza.Application.Tiempo;
 using Cerveza.Infrastructure.Consultas;
 using Cerveza.Infrastructure.Persistencia;
 using Cerveza.Infrastructure.Repositorios;
+using Cerveza.Infrastructure.Seguridad;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,6 +32,11 @@ public static class DependencyInjection
         services.AddScoped<ICompraRepository, CompraRepository>();
         services.AddScoped<IVentaRepository, VentaRepository>();
         services.AddScoped<IMovimientoInventarioRepository, MovimientoInventarioRepository>();
+
+        // Usuarios y seguridad
+        services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+        services.AddScoped<IBitacoraRepository, BitacoraRepository>();
+        services.AddSingleton<IHasheadorContrasena, HasheadorContrasena>();
 
         // Lado de lectura (consultas y reportes)
         services.AddScoped<IConsultaProductos, ConsultaProductos>();

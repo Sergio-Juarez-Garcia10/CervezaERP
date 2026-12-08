@@ -124,3 +124,53 @@ cuántas unidades completas hay disponibles (por ejemplo, 11 six-packs). Paráme
 
 La interfaz web está en `frontend/` (React + TypeScript + Vite). Consulta `frontend/README.md`
 para correrla junto con la API.
+
+## Autenticación y usuarios
+
+La API exige iniciar sesión (cookie `cerveza.sesion`, HttpOnly y SameSite=Strict: el JavaScript no puede leerla).
+Solo `/api/salud` y `/api/auth/login` son públicos.
+
+**Roles**
+
+| | Dueño | Empleado |
+|---|---|---|
+| Vender (`POST /api/ventas`) | Sí | Sí |
+| Ver inventario (`GET /api/productos`) | Con costos y valor | Sin costos ni valor |
+| Utilidad de la venta | Se muestra | Se oculta |
+| Compras, reportes y usuarios | Sí | No (403) |
+
+**Primer arranque**
+
+1. Ejecuta `db/002_usuarios_y_bitacora.sql` en tu base (una sola vez; en una base nueva, después de `schema.sql`).
+2. Define al dueño inicial en user-secrets (no se guarda nada en el repositorio):
+
+```
+cd src/Cerveza.Api
+dotnet user-secrets set "Inicial:Usuario" "tu_usuario"
+dotnet user-secrets set "Inicial:NombreCompleto" "Tu Nombre"
+dotnet user-secrets set "Inicial:Contrasena" "una-contrasena-larga"
+```
+
+3. Arranca la API: si no existe ningún usuario, crea al dueño. Después puedes borrar `Inicial:Contrasena`
+   con `dotnet user-secrets remove "Inicial:Contrasena"`.
+
+**Endpoints**
+
+- `POST /api/auth/login` `{ "usuario": "...", "contrasena": "..." }`, `POST /api/auth/logout`, `GET /api/auth/yo`
+- `POST /api/auth/cambiar-contrasena` `{ "contrasenaActual": "...", "contrasenaNueva": "..." }`
+- Solo dueño: `GET/POST /api/usuarios`, `PUT /api/usuarios/{id}/activo` `{ "activo": false }`,
+  `POST /api/usuarios/{id}/restablecer-contrasena` `{ "contrasenaNueva": "..." }`
+
+**En Postman:** primero haz `POST /api/auth/login`; Postman guarda la cookie y la envía en las siguientes peticiones.
+
+**Reglas de seguridad**
+
+- Contraseñas con hash PBKDF2 (nunca se guardan en claro); mínimo 8 caracteres.
+- 5 intentos fallidos bloquean la cuenta 15 minutos. Los errores de inicio de sesión no revelan si el usuario existe.
+- Desactivar un usuario o cambiar su contraseña cierra sus sesiones abiertas de inmediato.
+- Cada venta, compra y movimiento de inventario guarda quién lo registró (`usuario_id`).
+- La tabla `bitacora` registra accesos (exitosos y fallidos), altas de usuarios, cambios de contraseña y activaciones.
+- No se puede desactivar tu propia cuenta ni al último dueño activo.
+
+**Antes de publicar en un servidor:** usa HTTPS (la cookie se marca `Secure` fuera de desarrollo) y guarda las llaves de
+protección de datos de ASP.NET en un lugar persistente; si no, las sesiones se pierden cada vez que se reinicie la API.

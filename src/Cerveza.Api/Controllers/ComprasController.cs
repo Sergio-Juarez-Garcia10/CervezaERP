@@ -1,10 +1,13 @@
 using Cerveza.Api.Contratos;
+using Cerveza.Api.Seguridad;
 using Cerveza.Application.Compras.RegistrarCompra;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Cerveza.Api.Controllers;
 
 [ApiController]
+[Authorize(Roles = Roles.Dueno)]
 [Route("api/compras")]
 public class ComprasController : ControllerBase
 {

@@ -11,8 +11,9 @@ public class MovimientoInventario : EntidadBase
 
     private MovimientoInventario(
         long productoId, TipoMovimiento tipo, int piezas, decimal costoPorPieza,
-        long? referenciaId, string? notas, DateTimeOffset? fecha)
+        long? referenciaId, string? notas, DateTimeOffset? fecha, long? usuarioId)
     {
+        UsuarioId = usuarioId;
         if (piezas == 0)
             throw new ReglaDeNegocioException("Un movimiento no puede tener cero piezas.");
         if (costoPorPieza < 0)
@@ -34,22 +35,27 @@ public class MovimientoInventario : EntidadBase
     public decimal CostoPorPieza { get; private set; }
     public long? ReferenciaId { get; private set; }
     public string? Notas { get; private set; }
+    public long? UsuarioId { get; private set; }
 
     public static MovimientoInventario PorCompra(
-        long productoId, int piezas, decimal costoPorPieza, long compraId, DateTimeOffset? fecha = null)
-        => new(productoId, TipoMovimiento.Compra, Math.Abs(piezas), costoPorPieza, compraId, null, fecha);
+        long productoId, int piezas, decimal costoPorPieza, long compraId,
+        DateTimeOffset? fecha = null, long? usuarioId = null)
+        => new(productoId, TipoMovimiento.Compra, Math.Abs(piezas), costoPorPieza, compraId, null, fecha, usuarioId);
 
     public static MovimientoInventario PorVenta(
-        long productoId, int piezas, decimal costoPorPieza, long ventaId, DateTimeOffset? fecha = null)
-        => new(productoId, TipoMovimiento.Venta, -Math.Abs(piezas), costoPorPieza, ventaId, null, fecha);
+        long productoId, int piezas, decimal costoPorPieza, long ventaId,
+        DateTimeOffset? fecha = null, long? usuarioId = null)
+        => new(productoId, TipoMovimiento.Venta, -Math.Abs(piezas), costoPorPieza, ventaId, null, fecha, usuarioId);
 
     /// <param name="piezas">Positivo si sobran piezas, negativo si faltan.</param>
     public static MovimientoInventario PorAjuste(
-        long productoId, int piezas, decimal costoPorPieza, string notas, DateTimeOffset? fecha = null)
-        => new(productoId, TipoMovimiento.Ajuste, piezas, costoPorPieza, null, notas, fecha);
+        long productoId, int piezas, decimal costoPorPieza, string notas,
+        DateTimeOffset? fecha = null, long? usuarioId = null)
+        => new(productoId, TipoMovimiento.Ajuste, piezas, costoPorPieza, null, notas, fecha, usuarioId);
 
     /// <param name="piezas">Piezas perdidas (rotas, caducadas, robadas). Se registran como salida.</param>
     public static MovimientoInventario PorMerma(
-        long productoId, int piezas, decimal costoPorPieza, string notas, DateTimeOffset? fecha = null)
-        => new(productoId, TipoMovimiento.Merma, -Math.Abs(piezas), costoPorPieza, null, notas, fecha);
+        long productoId, int piezas, decimal costoPorPieza, string notas,
+        DateTimeOffset? fecha = null, long? usuarioId = null)
+        => new(productoId, TipoMovimiento.Merma, -Math.Abs(piezas), costoPorPieza, null, notas, fecha, usuarioId);
 }

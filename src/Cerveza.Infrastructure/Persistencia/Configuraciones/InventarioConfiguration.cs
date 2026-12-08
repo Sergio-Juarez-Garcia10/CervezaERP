@@ -42,6 +42,10 @@ public class MovimientoInventarioConfiguration : IEntityTypeConfiguration<Movimi
             .WithMany()
             .HasForeignKey(m => m.ProductoId);
 
+        builder.HasOne<Usuario>()
+            .WithMany()
+            .HasForeignKey(m => m.UsuarioId);
+
         builder.HasIndex(m => new { m.ProductoId, m.Fecha });
         builder.ConfigurarAuditoria();
     }

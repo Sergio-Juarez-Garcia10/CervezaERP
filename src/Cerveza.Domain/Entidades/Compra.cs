@@ -9,8 +9,9 @@ public class Compra : EntidadBase
 
     protected Compra() { } // EF Core
 
-    public Compra(DateTimeOffset? fecha = null, string? notas = null)
+    public Compra(DateTimeOffset? fecha = null, string? notas = null, long? usuarioId = null)
     {
+        UsuarioId = usuarioId;
         Fecha = (fecha ?? DateTimeOffset.UtcNow).ToUniversalTime();
         Notas = string.IsNullOrWhiteSpace(notas) ? null : notas.Trim();
     }
@@ -18,6 +19,9 @@ public class Compra : EntidadBase
     public DateTimeOffset Fecha { get; private set; }
     public decimal Total { get; private set; }
     public string? Notas { get; private set; }
+
+    /// <summary>Quién registró la compra (nulo en registros anteriores a los usuarios).</summary>
+    public long? UsuarioId { get; private set; }
 
     public IReadOnlyCollection<CompraDetalle> Detalles => _detalles;
 

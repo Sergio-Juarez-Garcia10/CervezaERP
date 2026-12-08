@@ -10,8 +10,13 @@ public class Venta : EntidadBase
 
     protected Venta() { } // EF Core
 
-    public Venta(MetodoPago metodoPago = MetodoPago.Efectivo, DateTimeOffset? fecha = null, string? notas = null)
+    public Venta(
+        MetodoPago metodoPago = MetodoPago.Efectivo,
+        DateTimeOffset? fecha = null,
+        string? notas = null,
+        long? usuarioId = null)
     {
+        UsuarioId = usuarioId;
         MetodoPago = metodoPago;
         Fecha = (fecha ?? DateTimeOffset.UtcNow).ToUniversalTime();
         Notas = string.IsNullOrWhiteSpace(notas) ? null : notas.Trim();
@@ -21,6 +26,9 @@ public class Venta : EntidadBase
     public decimal Total { get; private set; }
     public MetodoPago MetodoPago { get; private set; }
     public string? Notas { get; private set; }
+
+    /// <summary>Quién registró la venta (nulo en registros anteriores a los usuarios).</summary>
+    public long? UsuarioId { get; private set; }
 
     public IReadOnlyCollection<VentaDetalle> Detalles => _detalles;
 

@@ -19,6 +19,10 @@ public class CompraConfiguration : IEntityTypeConfiguration<Compra>
             .HasForeignKey(d => d.CompraId);
         builder.Navigation(c => c.Detalles).UsePropertyAccessMode(PropertyAccessMode.Field);
 
+        builder.HasOne<Usuario>()
+            .WithMany()
+            .HasForeignKey(c => c.UsuarioId);
+
         builder.HasIndex(c => c.Fecha);
         builder.ConfigurarAuditoria();
     }

@@ -1,9 +1,12 @@
+using Cerveza.Api.Seguridad;
 using Cerveza.Application.Reportes.UtilidadDiaria;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Cerveza.Api.Controllers;
 
 [ApiController]
+[Authorize(Roles = Roles.Dueno)]
 [Route("api/reportes")]
 public class ReportesController : ControllerBase
 {

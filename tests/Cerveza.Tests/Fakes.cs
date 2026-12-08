@@ -1,4 +1,5 @@
 using Cerveza.Application.Abstracciones;
+using Cerveza.Domain.Common;
 using Cerveza.Domain.Entidades;
 
 namespace Cerveza.Tests;
@@ -75,4 +76,91 @@ internal sealed class FakeMovimientoRepository : IMovimientoInventarioRepository
         Registrados.Add(movimiento);
         return Task.CompletedTask;
     }
+}
+
+internal sealed class FakeUsuarioActual : IUsuarioActual
+{
+    public long? Id { get; set; }
+    public string? NombreUsuario { get; set; }
+    public bool EsDueno { get; set; }
+}
+
+internal sealed class FakeHasheador : IHasheadorContrasena
+{
+    /// <summary>Cuántas veces se verificó contra un usuario inexistente (el "trabajo falso" anti-enumeración).</summary>
+    public int VerificacionesSinUsuario { get; private set; }
+
+    public string Hash(string contrasena) => "hash:" + contrasena;
+
+    public bool Verificar(string? hash, string contrasena)
+    {
+        if (hash is null)
+        {
+            VerificacionesSinUsuario++;
+            return false;
+        }
+
+        return hash == "hash:" + contrasena;
+    }
+}
+
+internal sealed class FakeBitacoraRepository : IBitacoraRepository
+{
+    public List<RegistroBitacora> Registros { get; } = new();
+
+    public Task AgregarAsync(RegistroBitacora registro, CancellationToken ct = default)
+    {
+        Registros.Add(registro);
+        return Task.CompletedTask;
+    }
+}
+
+internal sealed class FakeUsuarioRepository : IUsuarioRepository
+{
+    private long _siguienteId = 1;
+
+    public List<Usuario> Usuarios { get; } = new();
+
+    /// <summary>Agrega un usuario ya creado, con Id asignado (como si viniera de la base de datos).</summary>
+    public Usuario Sembrar(Usuario usuario)
+    {
+        Asignar(usuario);
+        Usuarios.Add(usuario);
+        return usuario;
+    }
+
+    public Task<Usuario?> ObtenerPorIdAsync(long id, CancellationToken ct = default)
+        => Task.FromResult(Usuarios.FirstOrDefault(u => u.Id == id));
+
+    public Task<Usuario?> ObtenerPorNombreUsuarioAsync(string nombreUsuario, CancellationToken ct = default)
+        => Task.FromResult(Usuarios.FirstOrDefault(u => u.NombreUsuario == nombreUsuario));
+
+    public Task<IReadOnlyList<Usuario>> ListarAsync(CancellationToken ct = default)
+        => Task.FromResult<IReadOnlyList<Usuario>>(Usuarios.OrderBy(u => u.NombreUsuario).ToList());
+
+    public Task<bool> ExisteAlgunoAsync(CancellationToken ct = default)
+        => Task.FromResult(Usuarios.Count > 0);
+
+    public Task<int> ContarDuenosActivosAsync(CancellationToken ct = default)
+        => Task.FromResult(Usuarios.Count(u => u.Rol == Cerveza.Domain.Enums.RolUsuario.Dueno && u.Activo));
+
+    public Task AgregarAsync(Usuario usuario, CancellationToken ct = default)
+    {
+        Sembrar(usuario);
+        return Task.CompletedTask;
+    }
+
+    private void Asignar(Usuario usuario)
+    {
+        if (usuario.Id == 0)
+            typeof(EntidadBase).GetProperty(nameof(EntidadBase.Id))!.SetValue(usuario, _siguienteId++);
+    }
+}
+
+/// <summary>Reloj controlable para probar bloqueos por tiempo.</summary>
+internal sealed class RelojPrueba : TimeProvider
+{
+    public DateTimeOffset Ahora { get; set; } = new(2026, 12, 7, 15, 0, 0, TimeSpan.Zero);
+
+    public override DateTimeOffset GetUtcNow() => Ahora;
 }

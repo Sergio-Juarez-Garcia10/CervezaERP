@@ -17,14 +17,17 @@ public sealed class RegistrarVentaHandler : IRegistrarVentaHandler
     private readonly IVentaRepository _ventas;
     private readonly IMovimientoInventarioRepository _movimientos;
     private readonly IUnitOfWork _unidadDeTrabajo;
+    private readonly IUsuarioActual _usuario;
 
     public RegistrarVentaHandler(
         IProductoRepository productos,
         IExistenciaRepository existencias,
         IVentaRepository ventas,
         IMovimientoInventarioRepository movimientos,
-        IUnitOfWork unidadDeTrabajo)
+        IUnitOfWork unidadDeTrabajo,
+        IUsuarioActual usuario)
     {
+        _usuario = usuario;
         _productos = productos;
         _existencias = existencias;
         _ventas = ventas;
@@ -52,7 +55,7 @@ public sealed class RegistrarVentaHandler : IRegistrarVentaHandler
         var lineas = await ResolverLineasAsync(comando, ct);
         var existencias = await ValidarInventarioAsync(lineas, ct); // antes de modificar nada
 
-        var venta = new Venta(comando.MetodoPago, comando.Fecha, comando.Notas);
+        var venta = new Venta(comando.MetodoPago, comando.Fecha, comando.Notas, _usuario.Id);
         var salidas = new List<(long ProductoId, int Piezas, decimal CostoPorPieza)>();
         var detallesResultado = new List<DetalleVentaResultado>();
 
@@ -81,7 +84,7 @@ public sealed class RegistrarVentaHandler : IRegistrarVentaHandler
         {
             await _movimientos.AgregarAsync(
                 MovimientoInventario.PorVenta(
-                    salida.ProductoId, salida.Piezas, salida.CostoPorPieza, venta.Id, venta.Fecha), ct);
+                    salida.ProductoId, salida.Piezas, salida.CostoPorPieza, venta.Id, venta.Fecha, _usuario.Id), ct);
         }
         await _unidadDeTrabajo.GuardarCambiosAsync(ct);
 

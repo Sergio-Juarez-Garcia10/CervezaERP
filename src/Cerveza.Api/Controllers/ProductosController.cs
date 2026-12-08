@@ -1,5 +1,5 @@
+using Cerveza.Api.Contratos;
 using Cerveza.Application.Abstracciones;
-using Cerveza.Application.Productos.ConsultarProductos;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Cerveza.Api.Controllers;
@@ -9,12 +9,24 @@ namespace Cerveza.Api.Controllers;
 public class ProductosController : ControllerBase
 {
     private readonly IConsultaProductos _consulta;
+    private readonly IUsuarioActual _usuario;
 
-    public ProductosController(IConsultaProductos consulta) => _consulta = consulta;
+    public ProductosController(IConsultaProductos consulta, IUsuarioActual usuario)
+    {
+        _consulta = consulta;
+        _usuario = usuario;
+    }
 
-    /// <summary>Productos con sus presentaciones, existencia en piezas y valor del inventario.</summary>
+    /// <summary>
+    /// Productos con sus presentaciones y existencia. Los empleados no ven costos ni valor del inventario.
+    /// </summary>
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ProductoConsulta>>> Listar(
+    public async Task<ActionResult<IReadOnlyList<ProductoRespuesta>>> Listar(
         [FromQuery] bool incluirInactivos = false, CancellationToken ct = default)
-        => Ok(await _consulta.ListarAsync(incluirInactivos, ct));
+    {
+        var productos = await _consulta.ListarAsync(incluirInactivos, ct);
+        var verCostos = _usuario.EsDueno;
+
+        return Ok(productos.Select(p => ProductoRespuesta.De(p, verCostos)).ToList());
+    }
 }

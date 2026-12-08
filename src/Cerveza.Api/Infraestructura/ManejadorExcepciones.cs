@@ -12,6 +12,7 @@ internal sealed class ManejadorExcepciones : IExceptionHandler
     {
         var (estado, titulo) = excepcion switch
         {
+            CredencialesInvalidasException => (StatusCodes.Status401Unauthorized, "Credenciales inválidas"),
             ReglaDeNegocioException => (StatusCodes.Status422UnprocessableEntity, "No se pudo completar la operación"),
             RecursoNoEncontradoException => (StatusCodes.Status404NotFound, "No encontrado"),
             _ => (0, string.Empty)
