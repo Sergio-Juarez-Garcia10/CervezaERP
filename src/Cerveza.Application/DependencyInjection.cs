@@ -1,4 +1,5 @@
 using Cerveza.Application.Autenticacion;
+using Cerveza.Application.Catalogo;
 using Cerveza.Application.Compras.RegistrarCompra;
 using Cerveza.Application.Reportes.UtilidadDiaria;
 using Cerveza.Application.Usuarios;
@@ -15,6 +16,14 @@ public static class DependencyInjection
         services.AddScoped<IRegistrarCompraHandler, RegistrarCompraHandler>();
         services.AddScoped<IRegistrarVentaHandler, RegistrarVentaHandler>();
         services.AddScoped<IObtenerReporteUtilidadDiariaHandler, ObtenerReporteUtilidadDiariaHandler>();
+
+        // Catálogo
+        services.AddScoped<ICrearProductoHandler, CrearProductoHandler>();
+        services.AddScoped<IActualizarProductoHandler, ActualizarProductoHandler>();
+        services.AddScoped<ICambiarEstadoProductoHandler, CambiarEstadoProductoHandler>();
+        services.AddScoped<IAgregarPresentacionHandler, AgregarPresentacionHandler>();
+        services.AddScoped<IActualizarPresentacionHandler, ActualizarPresentacionHandler>();
+        services.AddScoped<ICambiarEstadoPresentacionHandler, CambiarEstadoPresentacionHandler>();
 
         // Autenticación y usuarios
         services.AddSingleton(TimeProvider.System);

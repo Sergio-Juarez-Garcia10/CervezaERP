@@ -25,6 +25,12 @@ internal sealed class FakeProductoRepository : IProductoRepository
     public Task<Producto?> ObtenerPorIdAsync(long id, CancellationToken ct = default)
         => Task.FromResult<Producto?>(null);
 
+    public Task<Producto?> ObtenerPorPresentacionIdAsync(long presentacionId, CancellationToken ct = default)
+        => Task.FromResult<Producto?>(null);
+
+    public Task<bool> ExisteNombreAsync(string nombre, long? excluirProductoId = null, CancellationToken ct = default)
+        => Task.FromResult(false);
+
     public Task<IReadOnlyList<Producto>> ListarActivosAsync(CancellationToken ct = default)
         => Task.FromResult<IReadOnlyList<Producto>>(Array.Empty<Producto>());
 
@@ -163,4 +169,66 @@ internal sealed class RelojPrueba : TimeProvider
     public DateTimeOffset Ahora { get; set; } = new(2026, 12, 7, 15, 0, 0, TimeSpan.Zero);
 
     public override DateTimeOffset GetUtcNow() => Ahora;
+}
+
+/// <summary>Catálogo en memoria para probar el alta y edición de productos.</summary>
+internal sealed class FakeCatalogoRepository : IProductoRepository
+{
+    private long _siguienteId = 1;
+
+    public List<Producto> Productos { get; } = new();
+
+    /// <summary>Agrega un producto ya creado, con Ids asignados (como si viniera de la base de datos).</summary>
+    public Producto Sembrar(Producto producto)
+    {
+        AsignarIds(producto);
+        Productos.Add(producto);
+        return producto;
+    }
+
+    public Task<Producto?> ObtenerPorIdAsync(long id, CancellationToken ct = default)
+        => Task.FromResult(Productos.FirstOrDefault(p => p.Id == id));
+
+    public Task<Presentacion?> ObtenerPresentacionAsync(long presentacionId, CancellationToken ct = default)
+        => Task.FromResult(Productos.SelectMany(p => p.Presentaciones).FirstOrDefault(x => x.Id == presentacionId));
+
+    public Task<Producto?> ObtenerPorPresentacionIdAsync(long presentacionId, CancellationToken ct = default)
+        => Task.FromResult(Productos.FirstOrDefault(p => p.Presentaciones.Any(x => x.Id == presentacionId)));
+
+    public Task<bool> ExisteNombreAsync(string nombre, long? excluirProductoId = null, CancellationToken ct = default)
+        => Task.FromResult(Productos.Any(p =>
+            p.Nombre.Equals(nombre.Trim(), StringComparison.OrdinalIgnoreCase)
+            && (excluirProductoId is null || p.Id != excluirProductoId)));
+
+    public Task<IReadOnlyList<Producto>> ListarActivosAsync(CancellationToken ct = default)
+        => Task.FromResult<IReadOnlyList<Producto>>(Productos.Where(p => p.Activo).ToList());
+
+    public Task AgregarAsync(Producto producto, CancellationToken ct = default)
+    {
+        Sembrar(producto);
+        return Task.CompletedTask;
+    }
+
+    private void AsignarIds(Producto producto)
+    {
+        var propiedadId = typeof(EntidadBase).GetProperty(nameof(EntidadBase.Id))!;
+        if (producto.Id == 0) propiedadId.SetValue(producto, _siguienteId++);
+        foreach (var presentacion in producto.Presentaciones)
+            if (presentacion.Id == 0) propiedadId.SetValue(presentacion, _siguienteId++);
+    }
+}
+
+internal static class IdsDePrueba
+{
+    private static long _siguiente = 1000;
+
+    /// <summary>Asigna Ids al producto y a sus presentaciones, como haría la base de datos al guardar.</summary>
+    public static Producto ConIds(this Producto producto)
+    {
+        var propiedadId = typeof(EntidadBase).GetProperty(nameof(EntidadBase.Id))!;
+        if (producto.Id == 0) propiedadId.SetValue(producto, _siguiente++);
+        foreach (var presentacion in producto.Presentaciones)
+            if (presentacion.Id == 0) propiedadId.SetValue(presentacion, _siguiente++);
+        return producto;
+    }
 }

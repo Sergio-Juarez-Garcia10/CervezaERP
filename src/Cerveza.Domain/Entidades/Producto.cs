@@ -11,11 +11,7 @@ public class Producto : EntidadBase
 
     public Producto(string nombre, string? marca = null)
     {
-        if (string.IsNullOrWhiteSpace(nombre))
-            throw new ReglaDeNegocioException("El nombre del producto es obligatorio.");
-
-        Nombre = nombre.Trim();
-        Marca = string.IsNullOrWhiteSpace(marca) ? null : marca.Trim();
+        (Nombre, Marca) = ValidarDatos(nombre, marca);
     }
 
     public string Nombre { get; private set; }
@@ -27,6 +23,23 @@ public class Producto : EntidadBase
     public bool Activo { get; private set; } = true;
 
     public IReadOnlyCollection<Presentacion> Presentaciones => _presentaciones;
+
+    public void ActualizarDatos(string nombre, string? marca)
+    {
+        (Nombre, Marca) = ValidarDatos(nombre, marca);
+    }
+
+    private static (string Nombre, string? Marca) ValidarDatos(string nombre, string? marca)
+    {
+        if (string.IsNullOrWhiteSpace(nombre))
+            throw new ReglaDeNegocioException("El nombre del producto es obligatorio.");
+        if (nombre.Trim().Length > 150)
+            throw new ReglaDeNegocioException("El nombre del producto no puede pasar de 150 caracteres.");
+        if (marca is { Length: > 100 })
+            throw new ReglaDeNegocioException("La marca no puede pasar de 100 caracteres.");
+
+        return (nombre.Trim(), string.IsNullOrWhiteSpace(marca) ? null : marca.Trim());
+    }
 
     public Presentacion AgregarPresentacion(
         string nombre, int piezas, decimal? precioVenta, bool seCompra, bool seVende)
@@ -40,6 +53,33 @@ public class Producto : EntidadBase
         _presentaciones.Add(presentacion);
         return presentacion;
     }
+
+    /// <summary>Edita nombre, precio y uso de una presentación de este producto (las piezas no cambian).</summary>
+    public Presentacion ActualizarPresentacion(
+        long presentacionId, string nombre, decimal? precioVenta, bool seCompra, bool seVende)
+    {
+        var presentacion = ObtenerPresentacion(presentacionId);
+
+        // Se revisa antes de cambiar nada, para no dejar la presentación a medias si el nombre ya existe.
+        var nombreNuevo = nombre?.Trim() ?? string.Empty;
+        if (nombreNuevo.Length > 0 && _presentaciones.Any(p => p != presentacion
+                && p.Nombre.Equals(nombreNuevo, StringComparison.OrdinalIgnoreCase)))
+            throw new ReglaDeNegocioException($"Ya existe la presentación '{nombreNuevo}'.");
+
+        presentacion.Actualizar(nombre!, precioVenta, seCompra, seVende);
+        return presentacion;
+    }
+
+    public Presentacion CambiarEstadoPresentacion(long presentacionId, bool activa)
+    {
+        var presentacion = ObtenerPresentacion(presentacionId);
+        presentacion.CambiarEstado(activa);
+        return presentacion;
+    }
+
+    private Presentacion ObtenerPresentacion(long presentacionId)
+        => _presentaciones.FirstOrDefault(p => p.Id == presentacionId)
+           ?? throw new RecursoNoEncontradoException($"El producto '{Nombre}' no tiene la presentación {presentacionId}.");
 
     /// <summary>
     /// Recalcula el costo promedio ponderado. Debe llamarse ANTES de sumar

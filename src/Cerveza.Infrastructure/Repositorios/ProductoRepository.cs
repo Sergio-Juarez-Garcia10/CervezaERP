@@ -16,6 +16,18 @@ internal class ProductoRepository : IProductoRepository
     public Task<Presentacion?> ObtenerPresentacionAsync(long presentacionId, CancellationToken ct = default)
         => _db.Presentaciones.Include(p => p.Producto).FirstOrDefaultAsync(p => p.Id == presentacionId, ct);
 
+    public Task<Producto?> ObtenerPorPresentacionIdAsync(long presentacionId, CancellationToken ct = default)
+        => _db.Productos
+            .Include(p => p.Presentaciones)
+            .FirstOrDefaultAsync(p => p.Presentaciones.Any(x => x.Id == presentacionId), ct);
+
+    public Task<bool> ExisteNombreAsync(string nombre, long? excluirProductoId = null, CancellationToken ct = default)
+    {
+        var buscado = nombre.Trim().ToLower();
+        return _db.Productos.AnyAsync(
+            p => p.Nombre.ToLower() == buscado && (excluirProductoId == null || p.Id != excluirProductoId), ct);
+    }
+
     public async Task<IReadOnlyList<Producto>> ListarActivosAsync(CancellationToken ct = default)
         => await _db.Productos.Include(p => p.Presentaciones)
             .Where(p => p.Activo)

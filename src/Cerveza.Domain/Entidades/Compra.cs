@@ -28,6 +28,8 @@ public class Compra : EntidadBase
     /// <param name="costoUnitario">Costo de UNA presentación (ej. $400 por charola).</param>
     public CompraDetalle AgregarDetalle(Presentacion presentacion, int cantidad, decimal costoUnitario)
     {
+        if (!presentacion.Activo)
+            throw new ReglaDeNegocioException($"La presentación '{presentacion.Nombre}' está desactivada.");
         if (!presentacion.SeCompra)
             throw new ReglaDeNegocioException($"La presentación '{presentacion.Nombre}' no está habilitada para compra.");
         if (costoUnitario < 0)

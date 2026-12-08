@@ -10,17 +10,14 @@ public class Presentacion : EntidadBase
 
     internal Presentacion(string nombre, int piezas, decimal? precioVenta, bool seCompra, bool seVende)
     {
-        if (string.IsNullOrWhiteSpace(nombre))
-            throw new ReglaDeNegocioException("El nombre de la presentación es obligatorio.");
         if (piezas <= 0)
             throw new ReglaDeNegocioException("Las piezas por presentación deben ser mayores a cero.");
-        if (precioVenta is < 0)
-            throw new ReglaDeNegocioException("El precio de venta no puede ser negativo.");
-        if (seVende && precioVenta is null)
-            throw new ReglaDeNegocioException("Una presentación que se vende debe tener precio.");
+        if (piezas > 10_000)
+            throw new ReglaDeNegocioException("Las piezas por presentación no pueden pasar de 10,000.");
 
-        Nombre = nombre.Trim();
+        Nombre = ValidarNombre(nombre);
         Piezas = piezas;
+        ValidarVenta(precioVenta, seVende);
         PrecioVenta = precioVenta;
         SeCompra = seCompra;
         SeVende = seVende;
@@ -41,6 +38,39 @@ public class Presentacion : EntidadBase
     {
         Producto = producto;
         ProductoId = producto.Id;
+    }
+
+    /// <summary>Cambia nombre, precio y para qué se usa. Las piezas no se cambian: redefinirían la unidad del historial.</summary>
+    internal void Actualizar(string nombre, decimal? precioVenta, bool seCompra, bool seVende)
+    {
+        var nombreValido = ValidarNombre(nombre);
+        ValidarVenta(precioVenta, seVende);
+
+        Nombre = nombreValido;
+        PrecioVenta = precioVenta;
+        SeCompra = seCompra;
+        SeVende = seVende;
+    }
+
+    internal void CambiarEstado(bool activa) => Activo = activa;
+
+    private static string ValidarNombre(string nombre)
+    {
+        if (string.IsNullOrWhiteSpace(nombre))
+            throw new ReglaDeNegocioException("El nombre de la presentación es obligatorio.");
+        if (nombre.Trim().Length > 50)
+            throw new ReglaDeNegocioException("El nombre de la presentación no puede pasar de 50 caracteres.");
+        return nombre.Trim();
+    }
+
+    private static void ValidarVenta(decimal? precioVenta, bool seVende)
+    {
+        if (precioVenta is < 0)
+            throw new ReglaDeNegocioException("El precio de venta no puede ser negativo.");
+        if (precioVenta is > 9_999_999)
+            throw new ReglaDeNegocioException("El precio de venta es demasiado alto.");
+        if (seVende && precioVenta is null)
+            throw new ReglaDeNegocioException("Una presentación que se vende debe tener precio.");
     }
 
     public int PiezasPara(int cantidad)

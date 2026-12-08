@@ -174,3 +174,24 @@ dotnet user-secrets set "Inicial:Contrasena" "una-contrasena-larga"
 
 **Antes de publicar en un servidor:** usa HTTPS (la cookie se marca `Secure` fuera de desarrollo) y guarda las llaves de
 protección de datos de ASP.NET en un lugar persistente; si no, las sesiones se pierden cada vez que se reinicie la API.
+
+## Catálogo (solo dueño)
+
+Los productos y sus presentaciones se administran desde la pantalla **Catálogo** o con la API.
+Antes de usarlo, ejecuta `db/003_catalogo.sql` (evita nombres de producto repetidos).
+
+- `POST /api/catalogo/productos` `{ "nombre": "...", "marca": "...", "presentaciones": [ { "nombre": "Charola", "piezas": 24, "precioVenta": null, "seCompra": true, "seVende": false } ] }`
+- `PUT /api/catalogo/productos/{id}` `{ "nombre": "...", "marca": "..." }` y `PUT /api/catalogo/productos/{id}/activo` `{ "activo": false }`
+- `POST /api/catalogo/productos/{id}/presentaciones` (mismo cuerpo que una presentación de arriba)
+- `PUT /api/catalogo/presentaciones/{id}` `{ "nombre": "...", "precioVenta": 150, "seCompra": false, "seVende": true }`
+- `PUT /api/catalogo/presentaciones/{id}/activo` `{ "activo": false }`
+- `GET /api/productos?incluirInactivos=true` incluye lo desactivado (solo para el dueño).
+
+**Reglas**
+
+- El inventario siempre se lleva en piezas. Cada presentación indica cuántas piezas trae (charola 24, six-pack 6, pieza 1).
+- Las piezas de una presentación **no se pueden cambiar** una vez creada; si cambian, se crea otra presentación.
+- Una presentación que se vende debe tener precio. Dos productos no pueden llamarse igual, ni dos presentaciones del mismo producto.
+- Cambiar un precio no altera las ventas ya hechas (cada venta guarda el precio con el que se hizo) y queda en la bitácora con el antes y el después.
+- Desactivar un producto o una presentación la saca de Vender y Comprar, pero conserva su historial y su existencia.
+- Un producto nuevo empieza sin existencias: se llenan al registrar una compra.

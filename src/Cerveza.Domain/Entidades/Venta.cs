@@ -39,6 +39,8 @@ public class Venta : EntidadBase
     public VentaDetalle AgregarDetalle(
         Presentacion presentacion, int cantidad, decimal costoPorPieza, decimal? precioUnitario = null)
     {
+        if (!presentacion.Activo)
+            throw new ReglaDeNegocioException($"La presentación '{presentacion.Nombre}' está desactivada.");
         if (!presentacion.SeVende)
             throw new ReglaDeNegocioException($"La presentación '{presentacion.Nombre}' no está habilitada para venta.");
 

@@ -24,8 +24,10 @@ public class ProductosController : ControllerBase
     public async Task<ActionResult<IReadOnlyList<ProductoRespuesta>>> Listar(
         [FromQuery] bool incluirInactivos = false, CancellationToken ct = default)
     {
-        var productos = await _consulta.ListarAsync(incluirInactivos, ct);
         var verCostos = _usuario.EsDueno;
+
+        // Ver productos y presentaciones desactivados (para administrar el catálogo) es cosa del dueño.
+        var productos = await _consulta.ListarAsync(incluirInactivos && verCostos, ct);
 
         return Ok(productos.Select(p => ProductoRespuesta.De(p, verCostos)).ToList());
     }

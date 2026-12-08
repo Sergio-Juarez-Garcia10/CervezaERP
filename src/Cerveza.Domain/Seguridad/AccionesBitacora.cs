@@ -11,4 +11,14 @@ public static class AccionesBitacora
     public const string UsuarioActivado = "USUARIO_ACTIVADO";
     public const string UsuarioDesactivado = "USUARIO_DESACTIVADO";
     public const string UsuarioInicialCreado = "USUARIO_INICIAL_CREADO";
+
+    // Catálogo
+    public const string ProductoCreado = "PRODUCTO_CREADO";
+    public const string ProductoActualizado = "PRODUCTO_ACTUALIZADO";
+    public const string ProductoActivado = "PRODUCTO_ACTIVADO";
+    public const string ProductoDesactivado = "PRODUCTO_DESACTIVADO";
+    public const string PresentacionCreada = "PRESENTACION_CREADA";
+    public const string PresentacionActualizada = "PRESENTACION_ACTUALIZADA";
+    public const string PresentacionActivada = "PRESENTACION_ACTIVADA";
+    public const string PresentacionDesactivada = "PRESENTACION_DESACTIVADA";
 }

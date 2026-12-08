@@ -18,4 +18,5 @@ public sealed record PresentacionConsulta(
     decimal? PrecioVenta,
     bool SeCompra,
     bool SeVende,
-    int Disponibles);
+    int Disponibles,
+    bool Activo = true);

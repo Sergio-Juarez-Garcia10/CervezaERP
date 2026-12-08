@@ -23,9 +23,9 @@ internal class ConsultaProductos : IConsultaProductos
                 p.CostoPromedioPieza,
                 p.Activo,
                 Presentaciones = p.Presentaciones
-                    .Where(x => x.Activo)
+                    .Where(x => incluirInactivos || x.Activo)
                     .OrderByDescending(x => x.Piezas)
-                    .Select(x => new { x.Id, x.Nombre, x.Piezas, x.PrecioVenta, x.SeCompra, x.SeVende })
+                    .Select(x => new { x.Id, x.Nombre, x.Piezas, x.PrecioVenta, x.SeCompra, x.SeVende, x.Activo })
                     .ToList()
             })
             .ToListAsync(ct);
@@ -47,7 +47,7 @@ internal class ConsultaProductos : IConsultaProductos
                 p.Activo,
                 p.Presentaciones
                     .Select(x => new PresentacionConsulta(
-                        x.Id, x.Nombre, x.Piezas, x.PrecioVenta, x.SeCompra, x.SeVende, piezas / x.Piezas))
+                        x.Id, x.Nombre, x.Piezas, x.PrecioVenta, x.SeCompra, x.SeVende, piezas / x.Piezas, x.Activo))
                     .ToList());
         }).ToList();
     }
