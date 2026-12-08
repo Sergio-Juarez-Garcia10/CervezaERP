@@ -8,6 +8,13 @@ export class ErrorApi extends Error {
   }
 }
 
+let alNoAutorizado: (() => void) | null = null;
+
+/** La sesión registra aquí qué hacer cuando el servidor responde 401 (sesión vencida o cerrada). */
+export function registrarAlNoAutorizado(accion: (() => void) | null) {
+  alNoAutorizado = accion;
+}
+
 /** Convierte cualquier error en un texto para mostrar al usuario. */
 export function mensajeDe(error: unknown): string {
   return error instanceof Error ? error.message : 'Ocurrió un error inesperado.';
@@ -28,6 +35,9 @@ async function leerMensaje(respuesta: Response): Promise<string> {
     // la respuesta no traía JSON
   }
 
+  if (respuesta.status === 401) return 'Tu sesión expiró. Inicia sesión de nuevo.';
+  if (respuesta.status === 403) return 'No tienes permiso para hacer esto.';
+
   return respuesta.status >= 500
     ? 'El servidor no respondió correctamente. ¿Está corriendo la API?'
     : `Error ${respuesta.status}.`;
@@ -45,13 +55,19 @@ async function solicitar<T>(ruta: string, init?: RequestInit): Promise<T> {
   }
 
   if (!respuesta.ok) {
+    // 401 en cualquier pantalla = sesión vencida; el inicio de sesión mismo maneja su propio error.
+    if (respuesta.status === 401 && !ruta.startsWith('/api/auth/login')) alNoAutorizado?.();
     throw new ErrorApi(await leerMensaje(respuesta), respuesta.status);
   }
 
+  if (respuesta.status === 204) return undefined as T;
   return (await respuesta.json()) as T;
 }
 
 export const obtener = <T,>(ruta: string) => solicitar<T>(ruta);
 
-export const enviar = <T,>(ruta: string, cuerpo: unknown) =>
-  solicitar<T>(ruta, { method: 'POST', body: JSON.stringify(cuerpo) });
+export const enviar = <T,>(ruta: string, cuerpo?: unknown) =>
+  solicitar<T>(ruta, { method: 'POST', body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
+
+export const actualizar = <T,>(ruta: string, cuerpo: unknown) =>
+  solicitar<T>(ruta, { method: 'PUT', body: JSON.stringify(cuerpo) });

@@ -4,10 +4,17 @@ React + TypeScript + Vite. Consume la API de `src/Cerveza.Api`.
 
 ## Pantallas
 
+Al abrir la aplicación se pide iniciar sesión. Lo que se ve depende del rol:
+
+- **Dueño:** todo.
+- **Empleado:** Vender e Inventario (sin costos ni valores), y su propia cuenta.
+
 - **Vender**: venta rápida con botones grandes, cuenta, método de pago y cobro.
 - **Comprar**: registra compras (presentación, cantidad y costo de cada una).
 - **Inventario**: existencias, costo promedio, valor y unidades disponibles por presentación.
 - **Reporte**: utilidad del día (vendido, costo, utilidad, margen, por presentación y por método de pago).
+- **Usuarios** (dueño): crear usuarios, activar/desactivar, restablecer contraseñas.
+- **Mi cuenta**: cambiar la propia contraseña.
 
 ## Cómo correrlo en desarrollo
 
@@ -36,5 +43,8 @@ API_URL=http://localhost:5080
 
 ## Notas
 
-- Todavía no hay inicio de sesión: **no publiques esta aplicación ni la API en un servidor** hasta tener autenticación.
+- La sesión vive en una cookie HttpOnly que maneja el servidor: la aplicación nunca ve ni guarda la contraseña ni un token.
+- Ocultar pantallas según el rol es solo comodidad; la API es la que realmente impide el acceso (403) y no envía costos
+  ni utilidades a los empleados.
+- Antes de publicar en un servidor: HTTPS obligatorio y servir la aplicación y la API bajo el mismo dominio.
 - Los montos se muestran en pesos mexicanos (MXN).

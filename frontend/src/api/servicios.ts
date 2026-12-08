@@ -1,11 +1,14 @@
-import { enviar, obtener } from './cliente';
+import { actualizar, enviar, ErrorApi, obtener } from './cliente';
 import type {
   RegistrarCompraResultado,
   RegistrarCompraSolicitud,
   RegistrarVentaResultado,
   RegistrarVentaSolicitud,
   ReporteUtilidadDiaria,
-  ProductoConsulta
+  ProductoConsulta,
+  CrearUsuarioSolicitud,
+  Sesion,
+  UsuarioResumen
 } from './tipos';
 
 export const listarProductos = () => obtener<ProductoConsulta[]>('/api/productos');
@@ -18,3 +21,34 @@ export const registrarVenta = (solicitud: RegistrarVentaSolicitud) =>
 
 export const obtenerReporteUtilidadDiaria = (fecha: string) =>
   obtener<ReporteUtilidadDiaria>(`/api/reportes/utilidad-diaria?fecha=${encodeURIComponent(fecha)}`);
+
+// ----- Sesión -----
+export const iniciarSesion = (usuario: string, contrasena: string) =>
+  enviar<Sesion>('/api/auth/login', { usuario, contrasena });
+
+export const cerrarSesion = () => enviar<void>('/api/auth/logout');
+
+/** Devuelve la sesión abierta, o null si no hay (401). */
+export async function obtenerSesion(): Promise<Sesion | null> {
+  try {
+    return await obtener<Sesion>('/api/auth/yo');
+  } catch (e) {
+    if (e instanceof ErrorApi && e.estado === 401) return null;
+    throw e;
+  }
+}
+
+export const cambiarContrasena = (contrasenaActual: string, contrasenaNueva: string) =>
+  enviar<Sesion>('/api/auth/cambiar-contrasena', { contrasenaActual, contrasenaNueva });
+
+// ----- Usuarios (solo dueño) -----
+export const listarUsuarios = () => obtener<UsuarioResumen[]>('/api/usuarios');
+
+export const crearUsuario = (solicitud: CrearUsuarioSolicitud) =>
+  enviar<UsuarioResumen>('/api/usuarios', solicitud);
+
+export const cambiarEstadoUsuario = (id: number, activo: boolean) =>
+  actualizar<UsuarioResumen>(`/api/usuarios/${id}/activo`, { activo });
+
+export const restablecerContrasena = (id: number, contrasenaNueva: string) =>
+  enviar<void>(`/api/usuarios/${id}/restablecer-contrasena`, { contrasenaNueva });

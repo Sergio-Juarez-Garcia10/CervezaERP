@@ -188,8 +188,8 @@ export default function Vender() {
 
         {ultimaVenta && (
           <Aviso tipo="exito">
-            Venta #{ultimaVenta.ventaId} registrada por {formatoMoneda(ultimaVenta.total)}. Utilidad:{' '}
-            {formatoMoneda(ultimaVenta.utilidad)}.
+            Venta #{ultimaVenta.ventaId} registrada por {formatoMoneda(ultimaVenta.total)}.
+            {ultimaVenta.utilidad !== null && <> Utilidad: {formatoMoneda(ultimaVenta.utilidad)}.</>}
           </Aviso>
         )}
       </aside>

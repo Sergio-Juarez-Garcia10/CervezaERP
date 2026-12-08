@@ -9,7 +9,9 @@ export default function Inventario() {
   if (cargando && !productos) return <p className="cargando">Cargando inventario…</p>;
   if (error && !productos) return <Aviso tipo="error">{error}</Aviso>;
 
-  const valorTotal = (productos ?? []).reduce((suma, p) => suma + p.valorInventario, 0);
+  // Los empleados reciben costos y valores nulos: solo el dueño los ve.
+  const verCostos = (productos ?? []).some((p) => p.valorInventario !== null);
+  const valorTotal = (productos ?? []).reduce((suma, p) => suma + (p.valorInventario ?? 0), 0);
 
   return (
     <section>
@@ -22,12 +24,14 @@ export default function Inventario() {
 
       {error && <Aviso tipo="error">{error}</Aviso>}
 
-      <div className="tarjetas">
-        <div className="tarjeta">
-          <span className="tarjeta-titulo">Valor del inventario</span>
-          <strong className="tarjeta-valor">{formatoMoneda(valorTotal)}</strong>
+      {verCostos && (
+        <div className="tarjetas">
+          <div className="tarjeta">
+            <span className="tarjeta-titulo">Valor del inventario</span>
+            <strong className="tarjeta-valor">{formatoMoneda(valorTotal)}</strong>
+          </div>
         </div>
-      </div>
+      )}
 
       {(productos ?? []).map((p) => (
         <article key={p.id} className="panel producto">
@@ -44,14 +48,18 @@ export default function Inventario() {
               <dt>Existencia</dt>
               <dd>{p.existenciaPiezas} piezas</dd>
             </div>
-            <div>
-              <dt>Costo promedio</dt>
-              <dd>{formatoMonedaPrecisa(p.costoPromedioPieza)} / pieza</dd>
-            </div>
-            <div>
-              <dt>Valor</dt>
-              <dd>{formatoMoneda(p.valorInventario)}</dd>
-            </div>
+            {p.costoPromedioPieza !== null && (
+              <div>
+                <dt>Costo promedio</dt>
+                <dd>{formatoMonedaPrecisa(p.costoPromedioPieza)} / pieza</dd>
+              </div>
+            )}
+            {p.valorInventario !== null && (
+              <div>
+                <dt>Valor</dt>
+                <dd>{formatoMoneda(p.valorInventario)}</dd>
+              </div>
+            )}
           </dl>
 
           <div className="tabla-contenedor">

@@ -21,3 +21,8 @@ export function fechaHoy(): string {
   const dia = String(ahora.getDate()).padStart(2, '0');
   return `${ahora.getFullYear()}-${mes}-${dia}`;
 }
+
+export function formatoFechaHora(iso: string | null): string {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+}

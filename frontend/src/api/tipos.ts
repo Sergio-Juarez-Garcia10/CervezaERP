@@ -1,6 +1,32 @@
 // Tipos que reflejan las respuestas de la API (ASP.NET devuelve JSON en camelCase).
 
 export type MetodoPago = 'Efectivo' | 'Transferencia' | 'Tarjeta';
+export type Rol = 'Dueno' | 'Empleado';
+
+// ----- Sesión y usuarios -----
+export interface Sesion {
+  id: number;
+  nombreUsuario: string;
+  nombreCompleto: string;
+  rol: Rol;
+}
+
+export interface UsuarioResumen {
+  id: number;
+  nombreUsuario: string;
+  nombreCompleto: string;
+  rol: Rol;
+  activo: boolean;
+  ultimoAccesoEn: string | null;
+  creadoEn: string;
+}
+
+export interface CrearUsuarioSolicitud {
+  nombreUsuario: string;
+  nombreCompleto: string;
+  contrasena: string;
+  rol: Rol;
+}
 
 // ----- Productos / inventario -----
 export interface PresentacionConsulta {
@@ -17,9 +43,11 @@ export interface ProductoConsulta {
   id: number;
   nombre: string;
   marca: string | null;
-  costoPromedioPieza: number;
+  /** Nulo para empleados: solo el dueño ve los costos. */
+  costoPromedioPieza: number | null;
   existenciaPiezas: number;
-  valorInventario: number;
+  /** Nulo para empleados. */
+  valorInventario: number | null;
   activo: boolean;
   presentaciones: PresentacionConsulta[];
 }
@@ -73,9 +101,9 @@ export interface DetalleVentaResultado {
   cantidad: number;
   precioUnitario: number;
   piezasVendidas: number;
-  costoPorPieza: number;
+  costoPorPieza: number | null;
   subtotal: number;
-  utilidad: number;
+  utilidad: number | null;
   existenciaRestante: number;
 }
 
@@ -84,7 +112,8 @@ export interface RegistrarVentaResultado {
   fecha: string;
   metodoPago: MetodoPago;
   total: number;
-  utilidad: number;
+  /** Nulo para empleados. */
+  utilidad: number | null;
   detalles: DetalleVentaResultado[];
 }
 
