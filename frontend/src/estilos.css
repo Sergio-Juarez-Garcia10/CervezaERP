@@ -267,3 +267,30 @@ tbody tr:last-child td { border-bottom: none; }
 .etiqueta-neutra { background: var(--info-fondo); color: var(--info); margin-left: 0.4rem; }
 .panel + .aviso, .formulario + .aviso { margin-top: 1rem; }
 .panel.formulario { margin-bottom: 1rem; }
+
+/* ---------- Catálogo ---------- */
+.editor-presentacion {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 2fr 1fr 1.2fr auto auto;
+  align-items: end;
+  padding: 0.75rem;
+  margin: 0.5rem 0;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+}
+.editor-presentacion .campo { margin-bottom: 0; }
+.editor-presentacion input:disabled { opacity: 0.6; cursor: not-allowed; }
+.marcas { display: flex; flex-direction: column; gap: 0.25rem; padding-bottom: 0.4rem; }
+.casilla { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; white-space: nowrap; }
+@media (max-width: 760px) {
+  .editor-presentacion { grid-template-columns: 1fr 1fr; }
+}
+
+.producto.inactivo { opacity: 0.75; border-style: dashed; }
+.fila-inactiva td { color: var(--texto-suave); }
+.bloque-nuevo { margin-top: 0.75rem; }
+.producto .boton-chico { margin-top: 0.5rem; }
+.producto .acciones .boton-chico, .producto td .boton-chico { margin-top: 0; }
+.encabezado-seccion .acciones { flex-wrap: wrap; }

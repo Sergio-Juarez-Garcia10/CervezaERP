@@ -13,6 +13,8 @@ Al abrir la aplicación se pide iniciar sesión. Lo que se ve depende del rol:
 - **Comprar**: registra compras (presentación, cantidad y costo de cada una).
 - **Inventario**: existencias, costo promedio, valor y unidades disponibles por presentación.
 - **Reporte**: utilidad del día (vendido, costo, utilidad, margen, por presentación y por método de pago).
+- **Catálogo** (dueño): crear productos con sus presentaciones (hay plantilla de charola, six-pack y pieza), cambiar precios,
+  agregar presentaciones y desactivar lo que ya no se usa.
 - **Usuarios** (dueño): crear usuarios, activar/desactivar, restablecer contraseñas.
 - **Mi cuenta**: cambiar la propia contraseña.
 

@@ -37,6 +37,7 @@ export interface PresentacionConsulta {
   seCompra: boolean;
   seVende: boolean;
   disponibles: number;
+  activo: boolean;
 }
 
 export interface ProductoConsulta {
@@ -143,4 +144,26 @@ export interface ReporteUtilidadDiaria {
   totalCompras: number;
   porMetodoPago: VentaPorMetodoPago[];
   porPresentacion: VentaPorPresentacion[];
+}
+
+// ----- Catálogo (solo dueño) -----
+export interface PresentacionSolicitud {
+  nombre: string;
+  piezas: number;
+  precioVenta: number | null;
+  seCompra: boolean;
+  seVende: boolean;
+}
+
+export interface CrearProductoSolicitud {
+  nombre: string;
+  marca?: string;
+  presentaciones: PresentacionSolicitud[];
+}
+
+export interface ActualizarPresentacionSolicitud {
+  nombre: string;
+  precioVenta: number | null;
+  seCompra: boolean;
+  seVende: boolean;
 }

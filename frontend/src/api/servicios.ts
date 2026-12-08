@@ -6,12 +6,17 @@ import type {
   RegistrarVentaSolicitud,
   ReporteUtilidadDiaria,
   ProductoConsulta,
+  ActualizarPresentacionSolicitud,
+  CrearProductoSolicitud,
   CrearUsuarioSolicitud,
+  PresentacionSolicitud,
   Sesion,
   UsuarioResumen
 } from './tipos';
 
-export const listarProductos = () => obtener<ProductoConsulta[]>('/api/productos');
+/** Con incluirInactivos solo responde al dueño; a los demás los ignora. */
+export const listarProductos = (incluirInactivos = false) =>
+  obtener<ProductoConsulta[]>(incluirInactivos ? '/api/productos?incluirInactivos=true' : '/api/productos');
 
 export const registrarCompra = (solicitud: RegistrarCompraSolicitud) =>
   enviar<RegistrarCompraResultado>('/api/compras', solicitud);
@@ -52,3 +57,22 @@ export const cambiarEstadoUsuario = (id: number, activo: boolean) =>
 
 export const restablecerContrasena = (id: number, contrasenaNueva: string) =>
   enviar<void>(`/api/usuarios/${id}/restablecer-contrasena`, { contrasenaNueva });
+
+// ----- Catálogo (solo dueño) -----
+export const crearProducto = (solicitud: CrearProductoSolicitud) =>
+  enviar<{ id: number }>('/api/catalogo/productos', solicitud);
+
+export const actualizarProducto = (id: number, nombre: string, marca: string) =>
+  actualizar<void>(`/api/catalogo/productos/${id}`, { nombre, marca: marca.trim() || null });
+
+export const cambiarEstadoProducto = (id: number, activo: boolean) =>
+  actualizar<void>(`/api/catalogo/productos/${id}/activo`, { activo });
+
+export const agregarPresentacion = (productoId: number, solicitud: PresentacionSolicitud) =>
+  enviar<{ id: number }>(`/api/catalogo/productos/${productoId}/presentaciones`, solicitud);
+
+export const actualizarPresentacion = (id: number, solicitud: ActualizarPresentacionSolicitud) =>
+  actualizar<void>(`/api/catalogo/presentaciones/${id}`, solicitud);
+
+export const cambiarEstadoPresentacion = (id: number, activo: boolean) =>
+  actualizar<void>(`/api/catalogo/presentaciones/${id}/activo`, { activo });
