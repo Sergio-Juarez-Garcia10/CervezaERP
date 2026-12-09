@@ -232,3 +232,65 @@ internal static class IdsDePrueba
         return producto;
     }
 }
+
+internal sealed class FakeCorteCajaRepository : ICorteCajaRepository
+{
+    private long _siguienteId = 1;
+
+    public List<CorteCaja> Cortes { get; } = new();
+
+    public Task<CorteCaja?> ObtenerUltimoAsync(CancellationToken ct = default)
+        => Task.FromResult(Cortes.OrderByDescending(c => c.Hasta).FirstOrDefault());
+
+    public Task<IReadOnlyList<CorteCaja>> ListarAsync(int limite, CancellationToken ct = default)
+        => Task.FromResult<IReadOnlyList<CorteCaja>>(Cortes.OrderByDescending(c => c.Hasta).Take(limite).ToList());
+
+    public Task AgregarAsync(CorteCaja corte, CancellationToken ct = default)
+    {
+        typeof(EntidadBase).GetProperty(nameof(EntidadBase.Id))!.SetValue(corte, _siguienteId++);
+        Cortes.Add(corte);
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>Reporte de ventas controlado por la prueba; guarda el rango que se le pidió.</summary>
+internal sealed class FakeResumenVentas : IReporteQueries
+{
+    public int NumeroVentas { get; set; }
+    public decimal Efectivo { get; set; }
+    public decimal Transferencia { get; set; }
+    public decimal Tarjeta { get; set; }
+
+    public DateTimeOffset? Desde { get; private set; }
+    public DateTimeOffset? Hasta { get; private set; }
+
+    public Task<Cerveza.Application.Reportes.UtilidadDiaria.ResumenPeriodo> ObtenerResumenAsync(
+        DateTimeOffset desdeUtc, DateTimeOffset hastaUtc, CancellationToken ct = default)
+    {
+        Desde = desdeUtc;
+        Hasta = hastaUtc;
+
+        var porMetodo = new List<Cerveza.Application.Reportes.UtilidadDiaria.VentaPorMetodoPago>();
+        if (Efectivo > 0) porMetodo.Add(new(Cerveza.Domain.Enums.MetodoPago.Efectivo, 1, Efectivo));
+        if (Transferencia > 0) porMetodo.Add(new(Cerveza.Domain.Enums.MetodoPago.Transferencia, 1, Transferencia));
+        if (Tarjeta > 0) porMetodo.Add(new(Cerveza.Domain.Enums.MetodoPago.Tarjeta, 1, Tarjeta));
+
+        return Task.FromResult(new Cerveza.Application.Reportes.UtilidadDiaria.ResumenPeriodo(
+            NumeroVentas, Efectivo + Transferencia + Tarjeta, 0m, 0m, porMetodo,
+            Array.Empty<Cerveza.Application.Reportes.UtilidadDiaria.VentaPorPresentacion>()));
+    }
+}
+
+/// <summary>Zona horaria fija UTC-6 (centro de México): el día local empieza a las 06:00 UTC.</summary>
+internal sealed class FakeRelojNegocio : IRelojNegocio
+{
+    public DateOnly Dia { get; set; } = new(2026, 12, 8);
+
+    public DateOnly Hoy() => Dia;
+
+    public (DateTimeOffset DesdeUtc, DateTimeOffset HastaUtc) RangoDelDia(DateOnly fecha)
+    {
+        var desde = new DateTimeOffset(fecha.Year, fecha.Month, fecha.Day, 6, 0, 0, TimeSpan.Zero);
+        return (desde, desde.AddDays(1));
+    }
+}

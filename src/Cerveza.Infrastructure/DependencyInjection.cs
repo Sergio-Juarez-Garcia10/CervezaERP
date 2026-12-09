@@ -36,6 +36,7 @@ public static class DependencyInjection
         // Usuarios y seguridad
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
         services.AddScoped<IBitacoraRepository, BitacoraRepository>();
+        services.AddScoped<ICorteCajaRepository, CorteCajaRepository>();
         services.AddSingleton<IHasheadorContrasena, HasheadorContrasena>();
 
         // Lado de lectura (consultas y reportes)

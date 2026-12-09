@@ -17,6 +17,7 @@ public class AppDbContext : DbContext
     public DbSet<MovimientoInventario> MovimientosInventario => Set<MovimientoInventario>();
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<RegistroBitacora> Bitacora => Set<RegistroBitacora>();
+    public DbSet<CorteCaja> CortesCaja => Set<CorteCaja>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

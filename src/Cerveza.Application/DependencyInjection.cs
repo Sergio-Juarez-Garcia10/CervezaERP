@@ -1,4 +1,5 @@
 using Cerveza.Application.Autenticacion;
+using Cerveza.Application.Caja;
 using Cerveza.Application.Catalogo;
 using Cerveza.Application.Compras.RegistrarCompra;
 using Cerveza.Application.Inventario;
@@ -17,6 +18,11 @@ public static class DependencyInjection
         services.AddScoped<IRegistrarCompraHandler, RegistrarCompraHandler>();
         services.AddScoped<IRegistrarVentaHandler, RegistrarVentaHandler>();
         services.AddScoped<IObtenerReporteUtilidadDiariaHandler, ObtenerReporteUtilidadDiariaHandler>();
+
+        // Corte de caja
+        services.AddScoped<IObtenerCortePreliminarHandler, ObtenerCortePreliminarHandler>();
+        services.AddScoped<IRegistrarCorteHandler, RegistrarCorteHandler>();
+        services.AddScoped<IListarCortesHandler, ListarCortesHandler>();
 
         // Inventario: mermas, ajustes y kardex
         services.AddScoped<IRegistrarMermaHandler, RegistrarMermaHandler>();
