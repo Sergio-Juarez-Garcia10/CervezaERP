@@ -301,3 +301,22 @@ tbody tr:last-child td { border-bottom: none; }
 .dos-columnas.parejo { grid-template-columns: 1fr; }
 @media (min-width: 860px) { .dos-columnas.parejo { grid-template-columns: 1fr 1fr; } }
 td.notas { white-space: normal; min-width: 180px; max-width: 320px; }
+
+/* ---------- Corte de caja ---------- */
+.resumen-corte {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+}
+.resumen-corte strong { font-size: 1.5rem; }
+.resumen-corte.cuadra { background: var(--exito-fondo); border-color: var(--exito); color: var(--exito); }
+.resumen-corte.falta { background: var(--error-fondo); border-color: var(--error); color: var(--error); }
+.resumen-corte.sobra { background: var(--info-fondo); border-color: var(--info); color: var(--info); }
+.confirmacion { padding: 1rem; border: 2px solid var(--acento); border-radius: 12px; background: var(--acento-claro); }
+.confirmacion .acciones { justify-content: stretch; }
+.confirmacion .acciones button { flex: 1; width: auto; }
+.campo .texto-suave { font-weight: 400; }

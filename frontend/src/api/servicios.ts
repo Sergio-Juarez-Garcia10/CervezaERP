@@ -9,10 +9,13 @@ import type {
   ActualizarPresentacionSolicitud,
   CrearProductoSolicitud,
   CrearUsuarioSolicitud,
+  CortePreliminar,
+  CorteCajaResumen,
   MovimientoConsulta,
   MovimientoRegistrado,
   PresentacionSolicitud,
   RegistrarAjusteSolicitud,
+  RegistrarCorteSolicitud,
   RegistrarMermaSolicitud,
   TipoMovimiento,
   Sesion,
@@ -96,3 +99,11 @@ export function listarMovimientos(tipo?: TipoMovimiento) {
   const consulta = parametros.toString();
   return obtener<MovimientoConsulta[]>(`/api/inventario/movimientos${consulta ? `?${consulta}` : ''}`);
 }
+
+// ----- Corte de caja (solo dueño) -----
+export const obtenerCortePreliminar = () => obtener<CortePreliminar>('/api/cortes/preliminar');
+
+export const registrarCorte = (solicitud: RegistrarCorteSolicitud) =>
+  enviar<CorteCajaResumen>('/api/cortes', solicitud);
+
+export const listarCortes = () => obtener<CorteCajaResumen[]>('/api/cortes?limite=30');

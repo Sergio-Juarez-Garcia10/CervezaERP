@@ -210,3 +210,46 @@ export interface MovimientoConsulta {
   notas: string | null;
   usuario: string | null;
 }
+
+// ----- Corte de caja (solo dueño) -----
+export interface CortePreliminar {
+  desdeUtc: string;
+  hastaUtc: string;
+  /** Si es true, no hay un corte previo y hay que indicar el fondo inicial. */
+  esPrimerCorte: boolean;
+  fondoInicial: number | null;
+  numeroVentas: number;
+  ventasEfectivo: number;
+  ventasTransferencia: number;
+  ventasTarjeta: number;
+  totalVendido: number;
+}
+
+export interface RegistrarCorteSolicitud {
+  hastaUtc: string;
+  fondoInicial?: number;
+  efectivoContado: number;
+  retiros: number;
+  fondoSiguiente?: number;
+  notas?: string;
+}
+
+export interface CorteCajaResumen {
+  id: number;
+  desdeUtc: string;
+  hastaUtc: string;
+  fondoInicial: number;
+  numeroVentas: number;
+  ventasEfectivo: number;
+  ventasTransferencia: number;
+  ventasTarjeta: number;
+  totalVendido: number;
+  retiros: number;
+  efectivoEsperado: number;
+  efectivoContado: number;
+  /** Negativo = faltante, positivo = sobrante. */
+  diferencia: number;
+  fondoSiguiente: number;
+  notas: string | null;
+  usuario: string | null;
+}

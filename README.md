@@ -215,3 +215,29 @@ Ejecuta `db/004_motivo_movimientos.sql` antes de usarlo. En la pantalla **Ajuste
 - No se dan de alta existencias por ajuste en un producto sin costo registrado (inflaría las utilidades): primero se registra una compra.
 - Un ajuste no cambia el costo promedio.
 - Todo queda en el kardex (`movimientos_inventario`) y en la bitácora.
+
+## Corte de caja (solo dueño)
+
+Ejecuta `db/005_cortes_caja.sql` antes de usarlo. En la pantalla **Corte** o con la API:
+
+- `GET /api/cortes/preliminar`: lo vendido desde el último corte hasta ahora, por método de pago (no guarda nada).
+- `POST /api/cortes` `{ "hastaUtc": "...", "fondoInicial": 500, "efectivoContado": 900, "retiros": 0, "fondoSiguiente": 300, "notas": "..." }`
+  Cierra el periodo. `hastaUtc` es el que devolvió el preliminar; `fondoInicial` solo se manda en el primer corte.
+- `GET /api/cortes?limite=30`: historial de cortes con quién los hizo.
+
+**Cómo se calcula**
+
+```
+efectivo esperado = fondo inicial + ventas en efectivo − retiros
+diferencia        = efectivo contado − efectivo esperado   (negativo = faltante, positivo = sobrante)
+```
+
+- Las ventas con transferencia o tarjeta se muestran pero no cuentan como efectivo en caja.
+- **Los cortes son contiguos:** cada uno empieza donde terminó el anterior, así ninguna venta se cuenta dos veces ni se queda fuera.
+  El primer corte empieza al inicio del día de hoy (hora del negocio).
+- El servidor recalcula las ventas al cerrar; no confía en cifras del navegador.
+- El fondo inicial es el que dejó el corte anterior (`fondoSiguiente`, por defecto todo lo contado). Solo el primer corte lo pide.
+- Si hay diferencia (faltante o sobrante) las notas son obligatorias.
+- Los retiros son el efectivo que sacas de la caja en el periodo (pago de compras, gastos). Todavía no hay un módulo de gastos:
+  se anotan aquí como un total.
+- Un corte no se puede modificar ni borrar. Queda en la bitácora.

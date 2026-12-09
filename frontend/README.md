@@ -15,6 +15,8 @@ Al abrir la aplicación se pide iniciar sesión. Lo que se ve depende del rol:
 - **Reporte**: utilidad del día (vendido, costo, utilidad, margen, por presentación y por método de pago).
 - **Catálogo** (dueño): crear productos con sus presentaciones (hay plantilla de charola, six-pack y pieza), cambiar precios,
   agregar presentaciones y desactivar lo que ya no se usa.
+- **Corte** (dueño): ve lo vendido desde el último corte por método de pago, cuenta el efectivo y cierra la caja
+  (esperado, contado y diferencia) con historial.
 - **Ajustes** (dueño): registrar mermas (rotas, caducadas, faltantes), conteo físico con ajuste automático de la diferencia
   e historial de movimientos con quién los registró.
 - **Usuarios** (dueño): crear usuarios, activar/desactivar, restablecer contraseñas.
