@@ -294,3 +294,10 @@ tbody tr:last-child td { border-bottom: none; }
 .producto .boton-chico { margin-top: 0.5rem; }
 .producto .acciones .boton-chico, .producto td .boton-chico { margin-top: 0; }
 .encabezado-seccion .acciones { flex-wrap: wrap; }
+
+/* ---------- Mermas, ajustes y corte ---------- */
+.texto-error { color: var(--error); font-weight: 600; }
+.texto-ok { color: var(--exito); font-weight: 600; }
+.dos-columnas.parejo { grid-template-columns: 1fr; }
+@media (min-width: 860px) { .dos-columnas.parejo { grid-template-columns: 1fr 1fr; } }
+td.notas { white-space: normal; min-width: 180px; max-width: 320px; }

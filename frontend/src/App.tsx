@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { useSesion } from './contexto/Sesion';
+import Ajustes from './paginas/Ajustes';
 import Catalogo from './paginas/Catalogo';
 import Comprar from './paginas/Comprar';
 import Cuenta from './paginas/Cuenta';
@@ -14,6 +15,7 @@ const ENLACES = [
   { ruta: '/vender', texto: 'Vender', soloDueno: false },
   { ruta: '/comprar', texto: 'Comprar', soloDueno: true },
   { ruta: '/inventario', texto: 'Inventario', soloDueno: false },
+  { ruta: '/ajustes', texto: 'Ajustes', soloDueno: true },
   { ruta: '/catalogo', texto: 'Catálogo', soloDueno: true },
   { ruta: '/reporte', texto: 'Reporte', soloDueno: true },
   { ruta: '/usuarios', texto: 'Usuarios', soloDueno: true }
@@ -61,6 +63,7 @@ export default function App() {
           <Route path="/inventario" element={<Inventario />} />
           <Route path="/cuenta" element={<Cuenta />} />
           <Route path="/comprar" element={<SoloDueno><Comprar /></SoloDueno>} />
+          <Route path="/ajustes" element={<SoloDueno><Ajustes /></SoloDueno>} />
           <Route path="/catalogo" element={<SoloDueno><Catalogo /></SoloDueno>} />
           <Route path="/reporte" element={<SoloDueno><Reporte /></SoloDueno>} />
           <Route path="/usuarios" element={<SoloDueno><Usuarios /></SoloDueno>} />

@@ -195,3 +195,23 @@ Antes de usarlo, ejecuta `db/003_catalogo.sql` (evita nombres de producto repeti
 - Cambiar un precio no altera las ventas ya hechas (cada venta guarda el precio con el que se hizo) y queda en la bitácora con el antes y el después.
 - Desactivar un producto o una presentación la saca de Vender y Comprar, pero conserva su historial y su existencia.
 - Un producto nuevo empieza sin existencias: se llenan al registrar una compra.
+
+## Mermas, ajustes y kardex (solo dueño)
+
+Ejecuta `db/004_motivo_movimientos.sql` antes de usarlo. En la pantalla **Ajustes** o con la API:
+
+- `POST /api/inventario/mermas` `{ "presentacionId": 1, "cantidad": 2, "motivo": "CADUCADA", "notas": "..." }`
+  Motivos: `ROTA`, `CADUCADA`, `FALTANTE`, `CONSUMO_PROPIO`, `OTRO` (este último exige notas).
+  Se indica la presentación y la cantidad (2 charolas = 48 piezas); se valúa al costo promedio vigente.
+- `POST /api/inventario/ajustes` `{ "productoId": 1, "piezasContadas": 66, "notas": "..." }`
+  Conteo físico: el sistema calcula la diferencia contra su existencia y la registra como ajuste (faltante o sobrante).
+- `GET /api/inventario/movimientos?tipo=Merma&desde=2026-12-01&hasta=2026-12-08&productoId=1`
+  Kardex (por defecto los últimos 30 días), con el motivo y quién registró cada movimiento.
+
+**Reglas**
+
+- Una merma no puede dejar el inventario en negativo.
+- Un ajuste exige notas que expliquen la diferencia, y no se acepta si el conteo coincide con el sistema.
+- No se dan de alta existencias por ajuste en un producto sin costo registrado (inflaría las utilidades): primero se registra una compra.
+- Un ajuste no cambia el costo promedio.
+- Todo queda en el kardex (`movimientos_inventario`) y en la bitácora.

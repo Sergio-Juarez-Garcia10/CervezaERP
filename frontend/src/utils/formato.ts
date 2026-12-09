@@ -22,6 +22,12 @@ export function fechaHoy(): string {
   return `${ahora.getFullYear()}-${mes}-${dia}`;
 }
 
+/** "1 pieza" / "48 piezas". */
+export const textoPiezas = (piezas: number) => `${piezas} ${piezas === 1 ? 'pieza' : 'piezas'}`;
+
+/** Piezas con signo: +3 / −6 (usa el signo menos tipográfico). */
+export const formatoPiezasConSigno = (piezas: number) => (piezas > 0 ? `+${piezas}` : piezas < 0 ? `−${Math.abs(piezas)}` : '0');
+
 export function formatoFechaHora(iso: string | null): string {
   if (!iso) return '—';
   return new Date(iso).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });

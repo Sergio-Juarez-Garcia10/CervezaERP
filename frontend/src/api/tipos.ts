@@ -167,3 +167,46 @@ export interface ActualizarPresentacionSolicitud {
   seCompra: boolean;
   seVende: boolean;
 }
+
+// ----- Inventario: mermas, ajustes y kardex (solo dueño) -----
+export type TipoMovimiento = 'Compra' | 'Venta' | 'Merma' | 'Ajuste';
+
+export type MotivoMerma = 'ROTA' | 'CADUCADA' | 'FALTANTE' | 'CONSUMO_PROPIO' | 'OTRO';
+
+export interface RegistrarMermaSolicitud {
+  presentacionId: number;
+  cantidad: number;
+  motivo: MotivoMerma;
+  notas?: string;
+}
+
+export interface RegistrarAjusteSolicitud {
+  productoId: number;
+  piezasContadas: number;
+  notas?: string;
+}
+
+export interface MovimientoRegistrado {
+  productoId: number;
+  producto: string;
+  /** Con signo: negativo si bajó el inventario, positivo si subió. */
+  piezasAfectadas: number;
+  existenciaAnterior: number;
+  existenciaNueva: number;
+  costoPorPieza: number;
+  valor: number;
+}
+
+export interface MovimientoConsulta {
+  id: number;
+  fecha: string;
+  productoId: number;
+  producto: string;
+  tipo: TipoMovimiento;
+  motivo: string | null;
+  piezas: number;
+  costoPorPieza: number;
+  valor: number;
+  notas: string | null;
+  usuario: string | null;
+}

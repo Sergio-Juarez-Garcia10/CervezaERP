@@ -9,7 +9,12 @@ import type {
   ActualizarPresentacionSolicitud,
   CrearProductoSolicitud,
   CrearUsuarioSolicitud,
+  MovimientoConsulta,
+  MovimientoRegistrado,
   PresentacionSolicitud,
+  RegistrarAjusteSolicitud,
+  RegistrarMermaSolicitud,
+  TipoMovimiento,
   Sesion,
   UsuarioResumen
 } from './tipos';
@@ -76,3 +81,18 @@ export const actualizarPresentacion = (id: number, solicitud: ActualizarPresenta
 
 export const cambiarEstadoPresentacion = (id: number, activo: boolean) =>
   actualizar<void>(`/api/catalogo/presentaciones/${id}/activo`, { activo });
+
+// ----- Inventario (solo dueño) -----
+export const registrarMerma = (solicitud: RegistrarMermaSolicitud) =>
+  enviar<MovimientoRegistrado>('/api/inventario/mermas', solicitud);
+
+export const registrarAjusteConteo = (solicitud: RegistrarAjusteSolicitud) =>
+  enviar<MovimientoRegistrado>('/api/inventario/ajustes', solicitud);
+
+/** Kardex de los últimos 30 días (o el rango indicado), con quién registró cada movimiento. */
+export function listarMovimientos(tipo?: TipoMovimiento) {
+  const parametros = new URLSearchParams();
+  if (tipo) parametros.set('tipo', tipo);
+  const consulta = parametros.toString();
+  return obtener<MovimientoConsulta[]>(`/api/inventario/movimientos${consulta ? `?${consulta}` : ''}`);
+}
