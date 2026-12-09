@@ -37,6 +37,7 @@ public class MovimientoInventarioConfiguration : IEntityTypeConfiguration<Movimi
 
         builder.Property(m => m.CostoPorPieza).HasPrecision(12, 4);
         builder.Property(m => m.Notas).HasMaxLength(500);
+        builder.Property(m => m.Motivo).HasMaxLength(20);
 
         builder.HasOne<Producto>()
             .WithMany()

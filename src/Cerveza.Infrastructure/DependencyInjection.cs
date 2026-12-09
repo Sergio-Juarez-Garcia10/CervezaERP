@@ -41,6 +41,7 @@ public static class DependencyInjection
         // Lado de lectura (consultas y reportes)
         services.AddScoped<IConsultaProductos, ConsultaProductos>();
         services.AddScoped<IReporteQueries, ReporteQueries>();
+        services.AddScoped<IMovimientosQueries, MovimientosQueries>();
 
         // Zona horaria del negocio: los reportes se piden por día local, las fechas se guardan en UTC.
         var zonaId = configuration["Negocio:ZonaHoraria"] ?? "America/Mexico_City";

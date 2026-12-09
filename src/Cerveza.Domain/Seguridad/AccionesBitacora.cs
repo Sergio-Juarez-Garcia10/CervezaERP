@@ -12,6 +12,11 @@ public static class AccionesBitacora
     public const string UsuarioDesactivado = "USUARIO_DESACTIVADO";
     public const string UsuarioInicialCreado = "USUARIO_INICIAL_CREADO";
 
+    // Inventario y caja
+    public const string MermaRegistrada = "MERMA_REGISTRADA";
+    public const string AjusteInventario = "AJUSTE_INVENTARIO";
+    public const string CorteCaja = "CORTE_CAJA";
+
     // Catálogo
     public const string ProductoCreado = "PRODUCTO_CREADO";
     public const string ProductoActualizado = "PRODUCTO_ACTUALIZADO";
