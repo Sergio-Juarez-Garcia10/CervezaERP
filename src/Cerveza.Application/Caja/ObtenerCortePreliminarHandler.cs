@@ -14,14 +14,16 @@ public sealed class ObtenerCortePreliminarHandler : IObtenerCortePreliminarHandl
 {
     private readonly ICorteCajaRepository _cortes;
     private readonly IReporteQueries _reporte;
+    private readonly IGastosQueries _gastos;
     private readonly IRelojNegocio _reloj;
     private readonly TimeProvider _tiempo;
 
     public ObtenerCortePreliminarHandler(
-        ICorteCajaRepository cortes, IReporteQueries reporte, IRelojNegocio reloj, TimeProvider tiempo)
+        ICorteCajaRepository cortes, IReporteQueries reporte, IGastosQueries gastos, IRelojNegocio reloj, TimeProvider tiempo)
     {
         _cortes = cortes;
         _reporte = reporte;
+        _gastos = gastos;
         _reloj = reloj;
         _tiempo = tiempo;
     }
@@ -35,6 +37,7 @@ public sealed class ObtenerCortePreliminarHandler : IObtenerCortePreliminarHandl
             throw new ReglaDeNegocioException("Acabas de hacer un corte. Espera un momento antes de hacer otro.");
 
         var resumen = await _reporte.ObtenerResumenAsync(periodo.DesdeUtc, hasta, ct);
+        var gastosEfectivo = await _gastos.TotalEfectivoAsync(periodo.DesdeUtc, hasta, ct);
 
         return new CortePreliminar(
             periodo.DesdeUtc,
@@ -45,6 +48,7 @@ public sealed class ObtenerCortePreliminarHandler : IObtenerCortePreliminarHandl
             CalculoCorte.TotalPorMetodo(resumen, MetodoPago.Efectivo),
             CalculoCorte.TotalPorMetodo(resumen, MetodoPago.Transferencia),
             CalculoCorte.TotalPorMetodo(resumen, MetodoPago.Tarjeta),
-            resumen.TotalVendido);
+            resumen.TotalVendido,
+            gastosEfectivo);
     }
 }

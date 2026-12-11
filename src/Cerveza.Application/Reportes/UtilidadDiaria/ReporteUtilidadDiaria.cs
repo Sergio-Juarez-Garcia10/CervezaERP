@@ -22,6 +22,9 @@ public sealed record VentaPorPresentacion(
     decimal Utilidad);
 
 /// <param name="TotalCompras">Lo que se gastó en compras ese día (informativo; no se resta de la utilidad).</param>
+/// <param name="Utilidad">Utilidad bruta: lo vendido menos el costo de lo vendido.</param>
+/// <param name="GastosOperativos">Gastos del negocio ese día (renta, luz, sueldos...). No incluye retiros del dueño.</param>
+/// <param name="UtilidadNeta">Utilidad bruta menos gastos operativos.</param>
 public sealed record ReporteUtilidadDiaria(
     DateOnly Fecha,
     int NumeroVentas,
@@ -31,4 +34,6 @@ public sealed record ReporteUtilidadDiaria(
     decimal MargenPorcentaje,
     decimal TotalCompras,
     IReadOnlyList<VentaPorMetodoPago> PorMetodoPago,
-    IReadOnlyList<VentaPorPresentacion> PorPresentacion);
+    IReadOnlyList<VentaPorPresentacion> PorPresentacion,
+    decimal GastosOperativos,
+    decimal UtilidadNeta);

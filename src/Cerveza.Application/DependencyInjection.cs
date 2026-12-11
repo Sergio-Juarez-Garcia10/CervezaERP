@@ -2,6 +2,7 @@ using Cerveza.Application.Autenticacion;
 using Cerveza.Application.Caja;
 using Cerveza.Application.Catalogo;
 using Cerveza.Application.Compras.RegistrarCompra;
+using Cerveza.Application.Gastos;
 using Cerveza.Application.Inventario;
 using Cerveza.Application.Reportes.UtilidadDiaria;
 using Cerveza.Application.Usuarios;
@@ -18,6 +19,11 @@ public static class DependencyInjection
         services.AddScoped<IRegistrarCompraHandler, RegistrarCompraHandler>();
         services.AddScoped<IRegistrarVentaHandler, RegistrarVentaHandler>();
         services.AddScoped<IObtenerReporteUtilidadDiariaHandler, ObtenerReporteUtilidadDiariaHandler>();
+
+        // Gastos
+        services.AddScoped<IRegistrarGastoHandler, RegistrarGastoHandler>();
+        services.AddScoped<IAnularGastoHandler, AnularGastoHandler>();
+        services.AddScoped<IListarGastosHandler, ListarGastosHandler>();
 
         // Corte de caja
         services.AddScoped<IObtenerCortePreliminarHandler, ObtenerCortePreliminarHandler>();

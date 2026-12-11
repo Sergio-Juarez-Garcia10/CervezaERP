@@ -16,6 +16,8 @@ public static class AccionesBitacora
     public const string MermaRegistrada = "MERMA_REGISTRADA";
     public const string AjusteInventario = "AJUSTE_INVENTARIO";
     public const string CorteCaja = "CORTE_CAJA";
+    public const string GastoRegistrado = "GASTO_REGISTRADO";
+    public const string GastoAnulado = "GASTO_ANULADO";
 
     // Catálogo
     public const string ProductoCreado = "PRODUCTO_CREADO";

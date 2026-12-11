@@ -79,7 +79,7 @@ public class ObtenerReporteUtilidadDiariaHandlerTests
     public async Task Calcula_utilidad_y_margen()
     {
         var handler = new ObtenerReporteUtilidadDiariaHandler(
-            new FakeReporteQueries(Resumen(vendido: 188m, costo: 133.34m)), new FakeReloj());
+            new FakeReporteQueries(Resumen(vendido: 188m, costo: 133.34m)), new FakeGastosQueries { Operativo = 20.16m }, new FakeReloj());
 
         var reporte = await handler.EjecutarAsync(new DateOnly(2026, 12, 3));
 
@@ -87,13 +87,15 @@ public class ObtenerReporteUtilidadDiariaHandlerTests
         Assert.Equal(54.66m, reporte.Utilidad);
         Assert.Equal(29.07m, reporte.MargenPorcentaje); // 54.66 / 188 = 29.07 %
         Assert.Equal(1200m, reporte.TotalCompras);
+        Assert.Equal(20.16m, reporte.GastosOperativos);
+        Assert.Equal(34.50m, reporte.UtilidadNeta); // 54.66 - 20.16
     }
 
     [Fact]
     public async Task Sin_ventas_el_margen_es_cero()
     {
         var handler = new ObtenerReporteUtilidadDiariaHandler(
-            new FakeReporteQueries(Resumen(vendido: 0m, costo: 0m)), new FakeReloj());
+            new FakeReporteQueries(Resumen(vendido: 0m, costo: 0m)), new FakeGastosQueries(), new FakeReloj());
 
         var reporte = await handler.EjecutarAsync(null);
 
@@ -105,7 +107,7 @@ public class ObtenerReporteUtilidadDiariaHandlerTests
     public async Task Sin_fecha_usa_hoy_y_consulta_el_rango_de_ese_dia()
     {
         var consultas = new FakeReporteQueries(Resumen(0m, 0m));
-        var handler = new ObtenerReporteUtilidadDiariaHandler(consultas, new FakeReloj());
+        var handler = new ObtenerReporteUtilidadDiariaHandler(consultas, new FakeGastosQueries(), new FakeReloj());
 
         var reporte = await handler.EjecutarAsync(null);
 

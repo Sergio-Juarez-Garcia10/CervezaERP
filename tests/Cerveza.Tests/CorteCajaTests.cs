@@ -71,16 +71,17 @@ public class CorteCajaHandlersTests
 {
     private readonly FakeCorteCajaRepository _cortes = new();
     private readonly FakeResumenVentas _ventas = new();
+    private readonly FakeGastosQueries _gastos = new();
     private readonly FakeRelojNegocio _negocio = new();
     private readonly RelojPrueba _tiempo = new() { Ahora = new DateTimeOffset(2026, 12, 9, 2, 0, 0, TimeSpan.Zero) }; // 8 dic, 8:00 pm
     private readonly FakeBitacoraRepository _bitacora = new();
     private readonly FakeUsuarioActual _usuario = new() { Id = 5, NombreUsuario = "sergio", EsDueno = true };
     private readonly FakeUsuarioRepository _usuarios = new();
 
-    private ObtenerCortePreliminarHandler Preliminar() => new(_cortes, _ventas, _negocio, _tiempo);
+    private ObtenerCortePreliminarHandler Preliminar() => new(_cortes, _ventas, _gastos, _negocio, _tiempo);
 
     private RegistrarCorteHandler Registrar()
-        => new(_cortes, _ventas, _negocio, _tiempo, _bitacora, _usuario, new FakeUnitOfWork());
+        => new(_cortes, _ventas, _gastos, _negocio, _tiempo, _bitacora, _usuario, new FakeUnitOfWork());
 
     public CorteCajaHandlersTests()
     {
@@ -109,7 +110,7 @@ public class CorteCajaHandlersTests
     [Fact]
     public async Task Despues_de_un_corte_el_periodo_empieza_donde_termino_el_anterior_con_su_fondo()
     {
-        await Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, 500m, 1500m, 0m, 400m, null));
+        await Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, 500m, 1500m, 400m, null));
         _tiempo.Ahora = _tiempo.Ahora.AddHours(3);
 
         var preliminar = await Preliminar().EjecutarAsync();
@@ -122,9 +123,21 @@ public class CorteCajaHandlersTests
     [Fact]
     public async Task No_se_puede_pedir_otro_corte_en_el_mismo_instante()
     {
-        await Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, 500m, 1500m, 0m, null, null));
+        await Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, 500m, 1500m, null, null));
 
         await Assert.ThrowsAsync<ReglaDeNegocioException>(() => Preliminar().EjecutarAsync());
+    }
+
+    [Fact]
+    public async Task El_preliminar_incluye_los_gastos_en_efectivo_del_periodo()
+    {
+        _gastos.Efectivo = 275m;
+
+        var preliminar = await Preliminar().EjecutarAsync();
+
+        Assert.Equal(275m, preliminar.GastosEfectivo);
+        Assert.Equal(preliminar.DesdeUtc, _gastos.Desde);
+        Assert.Equal(preliminar.HastaUtc, _gastos.Hasta);
     }
 
     // ---------- Registrar ----------
@@ -133,7 +146,7 @@ public class CorteCajaHandlersTests
     public async Task El_primer_corte_exige_indicar_el_fondo_inicial()
     {
         await Assert.ThrowsAsync<ReglaDeNegocioException>(() =>
-            Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, null, 1500m, 0m, null, null)));
+            Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, null, 1500m, null, null)));
 
         Assert.Empty(_cortes.Cortes);
     }
@@ -141,12 +154,14 @@ public class CorteCajaHandlersTests
     [Fact]
     public async Task Registra_el_corte_con_el_rango_ventas_diferencia_y_usuario()
     {
+        _gastos.Efectivo = 300m; // gastos pagados en efectivo en el periodo (antes se capturaban a mano como "retiros")
         var resultado = await Registrar().EjecutarAsync(
-            new RegistrarCorteComando(_tiempo.Ahora, 500m, 1450m, 300m, 500m, "Se pagó la compra de charolas"));
+            new RegistrarCorteComando(_tiempo.Ahora, 500m, 1450m, 500m, "Se pagó la compra de charolas"));
 
         Assert.Equal(new DateTimeOffset(2026, 12, 8, 6, 0, 0, TimeSpan.Zero), _ventas.Desde);
         Assert.Equal(_tiempo.Ahora, _ventas.Hasta);
 
+        Assert.Equal(300m, resultado.Retiros);
         Assert.Equal(1200m, resultado.EfectivoEsperado);  // 500 + 1000 - 300
         Assert.Equal(1450m, resultado.EfectivoContado);
         Assert.Equal(250m, resultado.Diferencia);         // sobrante
@@ -163,7 +178,7 @@ public class CorteCajaHandlersTests
     public async Task Una_diferencia_sin_notas_no_se_puede_guardar()
     {
         await Assert.ThrowsAsync<ReglaDeNegocioException>(() =>
-            Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, 500m, 1000m, 0m, null, null)));
+            Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, 500m, 1000m, null, null)));
 
         Assert.Empty(_cortes.Cortes);
         Assert.Empty(_bitacora.Registros);
@@ -172,13 +187,13 @@ public class CorteCajaHandlersTests
     [Fact]
     public async Task Despues_del_primero_el_fondo_inicial_es_el_que_dejo_el_corte_anterior()
     {
-        await Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, 500m, 1500m, 0m, 600m, null));
+        await Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, 500m, 1500m, 600m, null));
         _tiempo.Ahora = _tiempo.Ahora.AddHours(4);
         _ventas.Efectivo = 200m;
 
         // Aunque el cliente mande otro fondo inicial (800), se usa el del corte anterior (600).
         var segundo = await Registrar().EjecutarAsync(
-            new RegistrarCorteComando(_tiempo.Ahora, 800m, 800m, 0m, null, null));
+            new RegistrarCorteComando(_tiempo.Ahora, 800m, 800m, null, null));
 
         Assert.Equal(600m, segundo.FondoInicial);
         Assert.Equal(800m, segundo.EfectivoEsperado); // 600 + 200
@@ -188,10 +203,10 @@ public class CorteCajaHandlersTests
     [Fact]
     public async Task Los_cortes_son_contiguos_sin_huecos_ni_traslapes()
     {
-        var primero = await Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, 500m, 1500m, 0m, null, null));
+        var primero = await Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, 500m, 1500m, null, null));
         _tiempo.Ahora = _tiempo.Ahora.AddHours(2);
         _ventas.Efectivo = 0m; // en estas dos horas no hubo ventas en efectivo
-        var segundo = await Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, null, 1500m, 0m, null, null));
+        var segundo = await Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, null, 1500m, null, null));
 
         Assert.Equal(primero.HastaUtc, segundo.DesdeUtc);
     }
@@ -200,11 +215,11 @@ public class CorteCajaHandlersTests
     public async Task No_acepta_una_hora_futura_ni_un_periodo_ya_cortado()
     {
         await Assert.ThrowsAsync<ReglaDeNegocioException>(() =>
-            Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora.AddHours(1), 500m, 1500m, 0m, null, null)));
+            Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora.AddHours(1), 500m, 1500m, null, null)));
 
-        await Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, 500m, 1500m, 0m, null, null));
+        await Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, 500m, 1500m, null, null));
         await Assert.ThrowsAsync<ReglaDeNegocioException>(() =>
-            Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora.AddMinutes(-30), null, 1500m, 0m, null, null)));
+            Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora.AddMinutes(-30), null, 1500m, null, null)));
     }
 
     // ---------- Listar ----------
@@ -215,7 +230,7 @@ public class CorteCajaHandlersTests
         var ana = _usuarios.Sembrar(new Usuario("ana", "Ana López", "hash", Cerveza.Domain.Enums.RolUsuario.Dueno));
         _usuario.Id = ana.Id;
         _usuario.NombreUsuario = "ana";
-        await Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, 500m, 1500m, 0m, null, null));
+        await Registrar().EjecutarAsync(new RegistrarCorteComando(_tiempo.Ahora, 500m, 1500m, null, null));
 
         var lista = await new ListarCortesHandler(_cortes, _usuarios).EjecutarAsync();
 

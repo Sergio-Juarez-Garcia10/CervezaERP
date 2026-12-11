@@ -22,7 +22,7 @@ public class CorteCaja : EntidadBase
     public decimal VentasTransferencia { get; private set; }
     public decimal VentasTarjeta { get; private set; }
 
-    /// <summary>Efectivo que se sacó de la caja durante el periodo (pago de compras, gastos, retiros del dueño).</summary>
+    /// <summary>Gastos y retiros pagados en efectivo durante el periodo: lo que salió de la caja.</summary>
     public decimal Retiros { get; private set; }
 
     /// <summary>Fondo inicial + ventas en efectivo − retiros.</summary>
@@ -73,7 +73,7 @@ public class CorteCaja : EntidadBase
         var esperado = Redondear(fondoInicial + ventasEfectivo - retiros);
         if (esperado < 0)
             throw new ReglaDeNegocioException(
-                $"Los retiros (${retiros:0.00}) son mayores al efectivo disponible (${fondoInicial + ventasEfectivo:0.00}).");
+                $"Los gastos y retiros en efectivo (${retiros:0.00}) son mayores al efectivo disponible (${fondoInicial + ventasEfectivo:0.00}). Revisa los gastos del periodo.");
 
         var contado = Redondear(efectivoContado);
         var diferencia = contado - esperado;

@@ -37,12 +37,14 @@ public static class DependencyInjection
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
         services.AddScoped<IBitacoraRepository, BitacoraRepository>();
         services.AddScoped<ICorteCajaRepository, CorteCajaRepository>();
+        services.AddScoped<IGastoRepository, GastoRepository>();
         services.AddSingleton<IHasheadorContrasena, HasheadorContrasena>();
 
         // Lado de lectura (consultas y reportes)
         services.AddScoped<IConsultaProductos, ConsultaProductos>();
         services.AddScoped<IReporteQueries, ReporteQueries>();
         services.AddScoped<IMovimientosQueries, MovimientosQueries>();
+        services.AddScoped<IGastosQueries, GastosQueries>();
 
         // Zona horaria del negocio: los reportes se piden por día local, las fechas se guardan en UTC.
         var zonaId = configuration["Negocio:ZonaHoraria"] ?? "America/Mexico_City";

@@ -6,6 +6,7 @@ namespace Cerveza.Application.Caja;
 /// <param name="HastaUtc">Hasta dónde se calculó; se manda de vuelta al registrar para que el corte cubra exactamente esto.</param>
 /// <param name="EsPrimerCorte">Si es true, no hay un corte previo: hay que indicar el fondo inicial.</param>
 /// <param name="FondoInicial">El fondo que dejó el corte anterior (nulo en el primer corte).</param>
+/// <param name="GastosEfectivo">Gastos y retiros pagados en efectivo en el periodo (salen de la caja).</param>
 public sealed record CortePreliminar(
     DateTimeOffset DesdeUtc,
     DateTimeOffset HastaUtc,
@@ -15,8 +16,10 @@ public sealed record CortePreliminar(
     decimal VentasEfectivo,
     decimal VentasTransferencia,
     decimal VentasTarjeta,
-    decimal TotalVendido);
+    decimal TotalVendido,
+    decimal GastosEfectivo);
 
+/// <param name="Retiros">Gastos y retiros en efectivo del periodo, tal como se calcularon al cerrar el corte.</param>
 public sealed record CorteCajaResumen(
     long Id,
     DateTimeOffset DesdeUtc,

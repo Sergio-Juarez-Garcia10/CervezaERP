@@ -294,3 +294,52 @@ internal sealed class FakeRelojNegocio : IRelojNegocio
         return (desde, desde.AddDays(1));
     }
 }
+
+internal sealed class FakeGastoRepository : IGastoRepository
+{
+    private long _siguienteId = 1;
+
+    public List<Gasto> Gastos { get; } = new();
+
+    public Task<Gasto?> ObtenerPorIdAsync(long id, CancellationToken ct = default)
+        => Task.FromResult(Gastos.FirstOrDefault(g => g.Id == id));
+
+    public Task AgregarAsync(Gasto gasto, CancellationToken ct = default)
+    {
+        typeof(EntidadBase).GetProperty(nameof(EntidadBase.Id))!.SetValue(gasto, _siguienteId++);
+        Gastos.Add(gasto);
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>Totales de gastos controlados por la prueba; guarda el rango que se le pidió.</summary>
+internal sealed class FakeGastosQueries : IGastosQueries
+{
+    public decimal Efectivo { get; set; }
+    public decimal Operativo { get; set; }
+
+    public DateTimeOffset? Desde { get; private set; }
+    public DateTimeOffset? Hasta { get; private set; }
+    public string? CategoriaPedida { get; private set; }
+
+    public Task<decimal> TotalEfectivoAsync(DateTimeOffset desdeUtc, DateTimeOffset hastaUtc, CancellationToken ct = default)
+    {
+        Desde = desdeUtc;
+        Hasta = hastaUtc;
+        return Task.FromResult(Efectivo);
+    }
+
+    public Task<decimal> TotalOperativoAsync(DateTimeOffset desdeUtc, DateTimeOffset hastaUtc, CancellationToken ct = default)
+        => Task.FromResult(Operativo);
+
+    public Task<IReadOnlyList<Cerveza.Application.Gastos.GastoResumen>> ListarAsync(
+        DateTimeOffset desdeUtc, DateTimeOffset hastaUtc, string? categoria, bool incluirAnulados, int limite,
+        CancellationToken ct = default)
+    {
+        Desde = desdeUtc;
+        Hasta = hastaUtc;
+        CategoriaPedida = categoria;
+        return Task.FromResult<IReadOnlyList<Cerveza.Application.Gastos.GastoResumen>>(
+            Array.Empty<Cerveza.Application.Gastos.GastoResumen>());
+    }
+}
