@@ -5,6 +5,7 @@ import Ajustes from './paginas/Ajustes';
 import Catalogo from './paginas/Catalogo';
 import Comprar from './paginas/Comprar';
 import Corte from './paginas/Corte';
+import Gastos from './paginas/Gastos';
 import Cuenta from './paginas/Cuenta';
 import Inventario from './paginas/Inventario';
 import Login from './paginas/Login';
@@ -16,6 +17,7 @@ const ENLACES = [
   { ruta: '/vender', texto: 'Vender', soloDueno: false },
   { ruta: '/comprar', texto: 'Comprar', soloDueno: true },
   { ruta: '/inventario', texto: 'Inventario', soloDueno: false },
+  { ruta: '/gastos', texto: 'Gastos', soloDueno: true },
   { ruta: '/corte', texto: 'Corte', soloDueno: true },
   { ruta: '/ajustes', texto: 'Ajustes', soloDueno: true },
   { ruta: '/catalogo', texto: 'Catálogo', soloDueno: true },
@@ -65,6 +67,7 @@ export default function App() {
           <Route path="/inventario" element={<Inventario />} />
           <Route path="/cuenta" element={<Cuenta />} />
           <Route path="/comprar" element={<SoloDueno><Comprar /></SoloDueno>} />
+          <Route path="/gastos" element={<SoloDueno><Gastos /></SoloDueno>} />
           <Route path="/corte" element={<SoloDueno><Corte /></SoloDueno>} />
           <Route path="/ajustes" element={<SoloDueno><Ajustes /></SoloDueno>} />
           <Route path="/catalogo" element={<SoloDueno><Catalogo /></SoloDueno>} />

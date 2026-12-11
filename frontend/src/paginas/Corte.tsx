@@ -62,6 +62,11 @@ export default function Corte() {
               <span className="tarjeta-titulo">Tarjeta</span>
               <strong className="tarjeta-valor">{formatoMoneda(p.ventasTarjeta)}</strong>
             </div>
+            <div className="tarjeta">
+              <span className="tarjeta-titulo">Gastos en efectivo</span>
+              <strong className="tarjeta-valor">{formatoMoneda(p.gastosEfectivo)}</strong>
+              <span className="texto-suave">Salieron de la caja</span>
+            </div>
           </div>
 
           <FormularioCorte key={p.hastaUtc} preliminar={p} alRegistrar={alRegistrar} />

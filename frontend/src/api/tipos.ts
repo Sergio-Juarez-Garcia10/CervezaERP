@@ -144,6 +144,9 @@ export interface ReporteUtilidadDiaria {
   totalCompras: number;
   porMetodoPago: VentaPorMetodoPago[];
   porPresentacion: VentaPorPresentacion[];
+  /** Gastos del negocio ese día (no incluye retiros del dueño). */
+  gastosOperativos: number;
+  utilidadNeta: number;
 }
 
 // ----- Catálogo (solo dueño) -----
@@ -223,13 +226,14 @@ export interface CortePreliminar {
   ventasTransferencia: number;
   ventasTarjeta: number;
   totalVendido: number;
+  /** Gastos y retiros pagados en efectivo en el periodo (salen de la caja). */
+  gastosEfectivo: number;
 }
 
 export interface RegistrarCorteSolicitud {
   hastaUtc: string;
   fondoInicial?: number;
   efectivoContado: number;
-  retiros: number;
   fondoSiguiente?: number;
   notas?: string;
 }
@@ -244,6 +248,7 @@ export interface CorteCajaResumen {
   ventasTransferencia: number;
   ventasTarjeta: number;
   totalVendido: number;
+  /** Gastos y retiros en efectivo del periodo, calculados al cerrar el corte. */
   retiros: number;
   efectivoEsperado: number;
   efectivoContado: number;
@@ -251,5 +256,43 @@ export interface CorteCajaResumen {
   diferencia: number;
   fondoSiguiente: number;
   notas: string | null;
+  usuario: string | null;
+}
+
+// ----- Gastos (solo dueño) -----
+export type CategoriaGasto =
+  | 'RENTA'
+  | 'SERVICIOS'
+  | 'SUELDOS'
+  | 'TRANSPORTE'
+  | 'MANTENIMIENTO'
+  | 'PUBLICIDAD'
+  | 'IMPUESTOS'
+  | 'INSUMOS'
+  | 'OTROS'
+  | 'RETIRO_DUENO';
+
+export interface RegistrarGastoSolicitud {
+  /** Si no se manda, ahora. */
+  fecha?: string;
+  categoria: CategoriaGasto;
+  descripcion: string;
+  monto: number;
+  metodoPago: MetodoPago;
+  beneficiario?: string;
+  notas?: string;
+}
+
+export interface GastoResumen {
+  id: number;
+  fecha: string;
+  categoria: CategoriaGasto;
+  descripcion: string;
+  monto: number;
+  metodoPago: MetodoPago;
+  beneficiario: string | null;
+  notas: string | null;
+  anulado: boolean;
+  motivoAnulacion: string | null;
   usuario: string | null;
 }

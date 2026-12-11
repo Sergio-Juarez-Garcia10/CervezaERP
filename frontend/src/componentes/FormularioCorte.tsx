@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { mensajeDe } from '../api/cliente';
 import { registrarCorte } from '../api/servicios';
 import type { CorteCajaResumen, CortePreliminar } from '../api/tipos';
@@ -18,7 +19,6 @@ interface Props {
 
 export function FormularioCorte({ preliminar, alRegistrar }: Props) {
   const [fondoInicial, setFondoInicial] = useState('');
-  const [retiros, setRetiros] = useState('');
   const [contado, setContado] = useState('');
   const [fondoSiguiente, setFondoSiguiente] = useState('');
   const [notas, setNotas] = useState('');
@@ -27,13 +27,13 @@ export function FormularioCorte({ preliminar, alRegistrar }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   const fondo = preliminar.esPrimerCorte ? numero(fondoInicial) : preliminar.fondoInicial;
-  const retirado = numero(retiros) ?? 0;
+  // Los gastos y retiros en efectivo ya vienen de los gastos registrados: no se capturan aquí.
+  const retirado = preliminar.gastosEfectivo;
   const efectivoContado = numero(contado);
   const siguiente = numero(fondoSiguiente);
 
   const valido = (v: number | null) => v !== null && Number.isFinite(v) && v >= 0;
-  const camposValidos =
-    valido(fondo) && Number.isFinite(retirado) && retirado >= 0 && valido(efectivoContado) && (siguiente === null || valido(siguiente));
+  const camposValidos = valido(fondo) && valido(efectivoContado) && (siguiente === null || valido(siguiente));
 
   const esperado = fondo !== null ? redondear(fondo + preliminar.ventasEfectivo - retirado) : null;
   const diferencia = esperado !== null && efectivoContado !== null && Number.isFinite(efectivoContado)
@@ -45,7 +45,7 @@ export function FormularioCorte({ preliminar, alRegistrar }: Props) {
     e.preventDefault();
     setError(null);
     if (!camposValidos) return setError('Revisa los importes: deben ser números de cero en adelante.');
-    if (esperado !== null && esperado < 0) return setError('Los retiros son mayores al efectivo disponible en caja.');
+    if (esperado !== null && esperado < 0) return setError('Los gastos en efectivo son mayores al efectivo disponible en caja. Revisa los gastos del periodo.');
     if (necesitaNotas && !notas.trim()) return setError('Hay una diferencia: explícala en las notas para poder cerrar el corte.');
     if (siguiente !== null && efectivoContado !== null && siguiente > efectivoContado)
       return setError('El fondo para el siguiente corte no puede ser mayor al efectivo contado.');
@@ -61,7 +61,6 @@ export function FormularioCorte({ preliminar, alRegistrar }: Props) {
         hastaUtc: preliminar.hastaUtc,
         fondoInicial: preliminar.esPrimerCorte && fondo !== null ? fondo : undefined,
         efectivoContado,
-        retiros: retirado,
         fondoSiguiente: siguiente ?? undefined,
         notas: notas.trim() || undefined
       });
@@ -100,27 +99,19 @@ export function FormularioCorte({ preliminar, alRegistrar }: Props) {
         </p>
       )}
 
-      <label className="campo">
-        Retiros: efectivo que sacaste de la caja en este periodo
-        <input
-          type="number"
-          inputMode="decimal"
-          min="0"
-          step="0.01"
-          placeholder="0"
-          value={retiros}
-          disabled={confirmando}
-          onChange={(e) => setRetiros(e.target.value)}
-        />
-        <span className="texto-suave">Por ejemplo, para pagar la compra de charolas o un gasto.</span>
-      </label>
+      <p>
+        Gastos y retiros en efectivo: <strong>{formatoMoneda(preliminar.gastosEfectivo)}</strong>{' '}
+        <span className="texto-suave">
+          (los que registraste en <Link to="/gastos">Gastos</Link>; si falta alguno, regístralo antes de cerrar)
+        </span>
+      </p>
 
       <div className="resumen-corte">
         <span>Efectivo esperado</span>
         <strong>{esperado === null ? '—' : formatoMoneda(esperado)}</strong>
       </div>
       <p className="texto-suave">
-        = fondo inicial + ventas en efectivo ({formatoMoneda(preliminar.ventasEfectivo)}) − retiros
+        = fondo inicial + ventas en efectivo ({formatoMoneda(preliminar.ventasEfectivo)}) − gastos y retiros en efectivo
       </p>
 
       <label className="campo">

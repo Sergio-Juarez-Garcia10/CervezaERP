@@ -320,3 +320,10 @@ td.notas { white-space: normal; min-width: 180px; max-width: 320px; }
 .confirmacion .acciones { justify-content: stretch; }
 .confirmacion .acciones button { flex: 1; width: auto; }
 .campo .texto-suave { font-weight: 400; }
+
+/* ---------- Gastos ---------- */
+tr.fila-anulada td { color: var(--texto-suave); text-decoration: line-through; }
+tr.fila-anulada td .etiqueta { text-decoration: none; display: inline-block; margin-left: 0.4rem; }
+.filtros { gap: 0.75rem; align-items: flex-end; }
+.filtros .campo { margin-bottom: 0; }
+.encabezado-seccion + .casilla { margin-bottom: 0.75rem; }

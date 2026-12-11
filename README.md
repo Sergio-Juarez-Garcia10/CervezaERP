@@ -221,14 +221,14 @@ Ejecuta `db/004_motivo_movimientos.sql` antes de usarlo. En la pantalla **Ajuste
 Ejecuta `db/005_cortes_caja.sql` antes de usarlo. En la pantalla **Corte** o con la API:
 
 - `GET /api/cortes/preliminar`: lo vendido desde el último corte hasta ahora, por método de pago (no guarda nada).
-- `POST /api/cortes` `{ "hastaUtc": "...", "fondoInicial": 500, "efectivoContado": 900, "retiros": 0, "fondoSiguiente": 300, "notas": "..." }`
+- `POST /api/cortes` `{ "hastaUtc": "...", "fondoInicial": 500, "efectivoContado": 900, "fondoSiguiente": 300, "notas": "..." }`
   Cierra el periodo. `hastaUtc` es el que devolvió el preliminar; `fondoInicial` solo se manda en el primer corte.
 - `GET /api/cortes?limite=30`: historial de cortes con quién los hizo.
 
 **Cómo se calcula**
 
 ```
-efectivo esperado = fondo inicial + ventas en efectivo − retiros
+efectivo esperado = fondo inicial + ventas en efectivo − gastos y retiros en efectivo
 diferencia        = efectivo contado − efectivo esperado   (negativo = faltante, positivo = sobrante)
 ```
 
@@ -238,6 +238,29 @@ diferencia        = efectivo contado − efectivo esperado   (negativo = faltant
 - El servidor recalcula las ventas al cerrar; no confía en cifras del navegador.
 - El fondo inicial es el que dejó el corte anterior (`fondoSiguiente`, por defecto todo lo contado). Solo el primer corte lo pide.
 - Si hay diferencia (faltante o sobrante) las notas son obligatorias.
-- Los retiros son el efectivo que sacas de la caja en el periodo (pago de compras, gastos). Todavía no hay un módulo de gastos:
-  se anotan aquí como un total.
+- Los gastos y retiros en efectivo salen del módulo de **Gastos**: el corte suma automáticamente lo pagado en efectivo
+  dentro del periodo (ya no se capturan a mano). Si falta un gasto, regístralo antes de cerrar el corte.
 - Un corte no se puede modificar ni borrar. Queda en la bitácora.
+
+## Gastos (solo dueño)
+
+Ejecuta `db/006_gastos.sql` antes de usarlo. En la pantalla **Gastos** o con la API:
+
+- `POST /api/gastos` `{ "categoria": "SERVICIOS", "descripcion": "Recibo de luz", "monto": 850, "metodoPago": "Transferencia", "beneficiario": "CFE", "fecha": "..." }`
+  `fecha` y `metodoPago` son opcionales (por defecto, ahora y efectivo).
+- `GET /api/gastos?desde=2026-12-01&hasta=2026-12-31&categoria=RENTA&incluirAnulados=true` (por defecto, el mes en curso).
+- `POST /api/gastos/{id}/anular` `{ "motivo": "..." }`
+
+Categorías: `RENTA`, `SERVICIOS`, `SUELDOS`, `TRANSPORTE`, `MANTENIMIENTO`, `PUBLICIDAD`, `IMPUESTOS`, `INSUMOS`, `OTROS` y `RETIRO_DUENO`.
+
+**Reglas**
+
+- **Gastos de operación** (todas las categorías menos `RETIRO_DUENO`): restan a la utilidad. El reporte muestra utilidad bruta,
+  gastos de operación y **utilidad neta**.
+- **Retiro del dueño:** baja el efectivo de la caja (se descuenta en el corte) pero **no** es un gasto del negocio: no resta a la utilidad.
+- **Las compras de inventario no son gastos:** se registran en Compras; son inversión en mercancía y la utilidad ya descuenta su costo al vender.
+- Un gasto **en efectivo** solo se registra dentro del periodo abierto (después del último corte), porque un corte cerrado no se modifica.
+  Los gastos por transferencia o tarjeta pueden tener una fecha anterior.
+- Un gasto no se borra: se **anula** con un motivo (queda quién y cuándo). Los anulados no cuentan en ningún total.
+  Un gasto en efectivo que ya entró en un corte cerrado no se puede anular.
+- Todo queda en la bitácora.

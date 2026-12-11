@@ -9,13 +9,16 @@ import type {
   ActualizarPresentacionSolicitud,
   CrearProductoSolicitud,
   CrearUsuarioSolicitud,
+  CategoriaGasto,
   CortePreliminar,
   CorteCajaResumen,
+  GastoResumen,
   MovimientoConsulta,
   MovimientoRegistrado,
   PresentacionSolicitud,
   RegistrarAjusteSolicitud,
   RegistrarCorteSolicitud,
+  RegistrarGastoSolicitud,
   RegistrarMermaSolicitud,
   TipoMovimiento,
   Sesion,
@@ -107,3 +110,24 @@ export const registrarCorte = (solicitud: RegistrarCorteSolicitud) =>
   enviar<CorteCajaResumen>('/api/cortes', solicitud);
 
 export const listarCortes = () => obtener<CorteCajaResumen[]>('/api/cortes?limite=30');
+
+// ----- Gastos (solo dueño) -----
+export const registrarGasto = (solicitud: RegistrarGastoSolicitud) =>
+  enviar<GastoResumen>('/api/gastos', solicitud);
+
+export interface FiltroGastos {
+  desde: string;
+  hasta: string;
+  categoria: CategoriaGasto | '';
+  incluirAnulados: boolean;
+}
+
+export function listarGastos(filtro: FiltroGastos) {
+  const parametros = new URLSearchParams({ desde: filtro.desde, hasta: filtro.hasta });
+  if (filtro.categoria) parametros.set('categoria', filtro.categoria);
+  if (filtro.incluirAnulados) parametros.set('incluirAnulados', 'true');
+  return obtener<GastoResumen[]>(`/api/gastos?${parametros.toString()}`);
+}
+
+export const anularGasto = (id: number, motivo: string) =>
+  enviar<void>(`/api/gastos/${id}/anular`, { motivo });

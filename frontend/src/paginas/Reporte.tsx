@@ -36,10 +36,20 @@ export default function Reporte() {
               <span className="tarjeta-titulo">Costo de lo vendido</span>
               <strong className="tarjeta-valor">{formatoMoneda(reporte.costoVentas)}</strong>
             </div>
-            <div className="tarjeta tarjeta-destacada">
-              <span className="tarjeta-titulo">Utilidad</span>
+            <div className="tarjeta">
+              <span className="tarjeta-titulo">Utilidad bruta</span>
               <strong className="tarjeta-valor">{formatoMoneda(reporte.utilidad)}</strong>
               <span className="texto-suave">Margen {reporte.margenPorcentaje.toFixed(2)} %</span>
+            </div>
+            <div className="tarjeta">
+              <span className="tarjeta-titulo">Gastos de operación</span>
+              <strong className="tarjeta-valor">{formatoMoneda(reporte.gastosOperativos)}</strong>
+              <span className="texto-suave">Renta, luz, sueldos…</span>
+            </div>
+            <div className="tarjeta tarjeta-destacada">
+              <span className="tarjeta-titulo">Utilidad neta</span>
+              <strong className="tarjeta-valor">{formatoMoneda(reporte.utilidadNeta)}</strong>
+              <span className="texto-suave">Utilidad bruta − gastos</span>
             </div>
             <div className="tarjeta">
               <span className="tarjeta-titulo">Compras del día</span>
