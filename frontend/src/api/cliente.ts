@@ -37,6 +37,7 @@ async function leerMensaje(respuesta: Response): Promise<string> {
 
   if (respuesta.status === 401) return 'Tu sesión expiró. Inicia sesión de nuevo.';
   if (respuesta.status === 403) return 'No tienes permiso para hacer esto.';
+  if (respuesta.status === 429) return 'Demasiados intentos seguidos. Espera un minuto e inténtalo de nuevo.';
 
   return respuesta.status >= 500
     ? 'El servidor no respondió correctamente. ¿Está corriendo la API?'
