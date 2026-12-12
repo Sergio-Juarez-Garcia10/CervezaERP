@@ -1,0 +1,10 @@
+# Caddy: pone HTTPS automático (certificado de Let's Encrypt, se renueva solo) y reenvía todo a la API.
+# La variable DOMINIO viene del archivo .env (por ejemplo: tienda.midominio.com).
+{$DOMINIO} {
+	encode zstd gzip
+
+	# Le dice al navegador que este sitio solo se use por HTTPS.
+	header Strict-Transport-Security "max-age=31536000"
+
+	reverse_proxy api:8080
+}

@@ -4,3 +4,7 @@ obj/
 .idea/
 *.user
 appsettings.Development.json
+
+# Despliegue (contraseñas y respaldos: nunca al repositorio)
+.env
+respaldos/

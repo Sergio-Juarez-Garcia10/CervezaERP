@@ -1,0 +1,116 @@
+# Cerveza ERP: base de datos + migraciones + API/aplicación web + HTTPS + respaldos.
+# Uso:  docker compose up -d --build        (ver docs/DESPLIEGUE.md)
+name: cerveza
+
+services:
+  # ---------- Base de datos ----------
+  bd:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cerveza}
+      POSTGRES_USER: ${POSTGRES_USER:-cerveza}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en el archivo .env}
+    volumes:
+      - bd_datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Sin "ports": la base NO se expone fuera de Docker; solo la API y los respaldos pueden llegar a ella.
+
+  # ---------- Migraciones: aplica schema.sql y db/0*.sql que falten, y termina ----------
+  migraciones:
+    image: postgres:16-alpine
+    restart: "no"
+    depends_on:
+      bd:
+        condition: service_healthy
+    environment:
+      PGHOST: bd
+      PGDATABASE: ${POSTGRES_DB:-cerveza}
+      PGUSER: ${POSTGRES_USER:-cerveza}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./deploy/migrar.sh:/migrar.sh:ro
+      - ./schema.sql:/sql/schema.sql:ro
+      - ./db:/sql/db:ro
+    command: ["sh", "/migrar.sh"]
+
+  # ---------- API + aplicación web ----------
+  api:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    image: cerveza-api:local
+    restart: unless-stopped
+    depends_on:
+      bd:
+        condition: service_healthy
+      migraciones:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: "Host=bd;Port=5432;Database=${POSTGRES_DB:-cerveza};Username=${POSTGRES_USER:-cerveza};Password=${POSTGRES_PASSWORD}"
+      AllowedHosts: "${DOMINIO:?Falta DOMINIO en el archivo .env};localhost"
+      DataProtection__Ruta: /var/keys
+      Negocio__ZonaHoraria: ${ZONA_HORARIA:-America/Mexico_City}
+      Inicial__Usuario: ${INICIAL_USUARIO:-}
+      Inicial__NombreCompleto: ${INICIAL_NOMBRE_COMPLETO:-}
+      Inicial__Contrasena: ${INICIAL_CONTRASENA:-}
+    volumes:
+      - llaves:/var/keys
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/salud"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    # Sin "ports": solo Caddy puede llegar a la API.
+
+  # ---------- HTTPS y puerta de entrada ----------
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      DOMINIO: ${DOMINIO}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_datos:/data
+      - caddy_config:/config
+
+  # ---------- Respaldos automáticos de la base (carpeta ./respaldos) ----------
+  respaldos:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      bd:
+        condition: service_healthy
+      migraciones:
+        condition: service_completed_successfully
+    environment:
+      PGHOST: bd
+      PGDATABASE: ${POSTGRES_DB:-cerveza}
+      PGUSER: ${POSTGRES_USER:-cerveza}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      RETENCION_DIAS: ${RETENCION_DIAS:-14}
+      INTERVALO_HORAS: ${INTERVALO_HORAS:-24}
+    volumes:
+      - ./respaldos:/respaldos
+      - ./deploy/respaldar.sh:/respaldar.sh:ro
+      - ./deploy/restaurar.sh:/restaurar.sh:ro
+    command: ["sh", "/respaldar.sh"]
+
+volumes:
+  bd_datos:
+  llaves:
+  caddy_datos:
+  caddy_config:

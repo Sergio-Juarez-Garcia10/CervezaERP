@@ -264,3 +264,10 @@ Categorías: `RENTA`, `SERVICIOS`, `SUELDOS`, `TRANSPORTE`, `MANTENIMIENTO`, `PU
 - Un gasto no se borra: se **anula** con un motivo (queda quién y cuándo). Los anulados no cuentan en ningún total.
   Un gasto en efectivo que ya entró en un corte cerrado no se puede anular.
 - Todo queda en la bitácora.
+
+## Despliegue
+
+Para instalar el sistema en un servidor (Docker, HTTPS automático, migraciones, respaldos diarios y actualizaciones),
+consulta [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
+
+Resumen: `cp .env.example .env`, llenar el `.env` y `docker compose up -d --build`.

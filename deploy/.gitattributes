@@ -1,0 +1,2 @@
+# Estos archivos se ejecutan en contenedores Linux: siempre con saltos de linea LF (aunque se editen en Windows).
+* text eol=lf
