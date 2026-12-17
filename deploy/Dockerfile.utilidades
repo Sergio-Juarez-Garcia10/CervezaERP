@@ -1,0 +1,6 @@
+# Imagen pequeña con los scripts de migraciones y respaldos, sobre la misma versión de PostgreSQL que la base.
+# Los scripts se copian DENTRO de la imagen (no se montan desde tu carpeta) y aquí se normalizan los saltos de línea:
+# si el repositorio se descargó en Windows pueden traer CRLF, que rompe los scripts de Linux.
+FROM postgres:16-alpine
+COPY deploy/migrar.sh deploy/respaldar.sh deploy/restaurar.sh /scripts/
+RUN sed -i 's/\r$//' /scripts/*.sh && chmod +x /scripts/*.sh

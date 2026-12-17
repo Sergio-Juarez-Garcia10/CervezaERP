@@ -134,7 +134,7 @@ El servicio `respaldos` guarda una copia comprimida de la base **cada 24 horas**
 Respaldo manual:
 
 ```bash
-docker compose exec respaldos sh /respaldar.sh una-vez
+docker compose exec respaldos sh /scripts/respaldar.sh una-vez
 ```
 
 ### ⚠️ Saca una copia fuera del servidor
@@ -152,7 +152,7 @@ a otro lugar con regularidad. Opciones:
 docker compose stop api                                   # 1. detener la API
 ls respaldos                                              # 2. elegir el archivo
 docker compose run --rm -e CONFIRMAR=SI respaldos \
-    sh /restaurar.sh /respaldos/cerveza_2026-12-11_030000.dump   # 3. restaurar (REEMPLAZA los datos actuales)
+    sh /scripts/restaurar.sh /respaldos/cerveza_2026-12-11_030000.dump   # 3. restaurar (REEMPLAZA los datos actuales)
 docker compose start api                                  # 4. volver a arrancar
 ```
 
@@ -189,10 +189,53 @@ Para empezar **sin** datos de prueba, usa `db/utilidades/limpiar_datos_excepto_u
 Crea una cuenta gratuita en un servicio de monitoreo (por ejemplo UptimeRobot) y vigila `https://tienda.midominio.com/api/salud`:
 te avisará por correo si el sistema deja de responder.
 
-## Probarlo primero en tu computadora
+## Probarlo primero en tu computadora (Windows con Docker Desktop)
 
-Con Docker instalado, usa `DOMINIO=localhost` en el `.env` y ejecuta `docker compose up -d --build`. Entra a `https://localhost`
-(el navegador avisará que el certificado es de prueba: es normal, aceptas la excepción).
+Es la mejor forma de comprobar que todo funciona antes de gastar en un servidor. Es **idéntico** al despliegue real, solo que con el
+dominio `localhost` y un certificado de prueba.
+
+1. **Abre Docker Desktop** y espera a que diga *Engine running*.
+2. En PowerShell, dentro de la carpeta del proyecto, crea el archivo de configuración:
+
+   ```powershell
+   Copy-Item .env.example .env
+   notepad .env
+   ```
+
+3. Llena el `.env` (guárdalo como **UTF-8**; sin comillas ni espacios alrededor del `=`):
+
+   ```
+   DOMINIO=localhost
+   HSTS_MAX_AGE=0
+   POSTGRES_PASSWORD=unaContrasenaSoloConLetrasYNumeros123
+   INICIAL_USUARIO=sergio
+   INICIAL_NOMBRE_COMPLETO=Sergio Juárez
+   INICIAL_CONTRASENA=una-contrasena-larga-123
+   ```
+
+   Si los puertos 80 o 443 de tu PC están ocupados (puedes comprobarlo con `netstat -ano | findstr ":443"`), agrega también
+   `HTTP_PORT=8080` y `HTTPS_PORT=8443`, y entra después por `https://localhost:8443`.
+
+4. Arranca (la primera vez tarda varios minutos: descarga imágenes y compila):
+
+   ```powershell
+   docker compose up -d --build
+   docker compose ps
+   ```
+
+   Todo debe quedar en `running`/`healthy` (el servicio `migraciones` aparece como `exited (0)`: es correcto, solo corre una vez).
+   Para ver qué pasa mientras arranca: `docker compose logs -f api`.
+
+5. Abre **https://localhost**. El navegador avisará que la conexión no es privada: es el certificado de prueba de Caddy.
+   Acepta la excepción (*Avanzado → Continuar a localhost*) e inicia sesión con tu usuario dueño.
+
+Qué conviene probar:
+
+- Registrar una compra, una venta, un gasto y hacer un corte de caja.
+- `docker compose down` y luego `docker compose up -d`: los datos **se conservan**.
+- Un respaldo y una restauración (ver "Respaldos"): `docker compose exec respaldos sh /scripts/respaldar.sh una-vez` y revisa la carpeta `respaldos`.
+
+Para empezar de cero **borrando todos los datos de prueba** (¡irreversible!): `docker compose down -v`.
 
 ## Problemas frecuentes
 

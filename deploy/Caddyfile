@@ -3,8 +3,9 @@
 {$DOMINIO} {
 	encode zstd gzip
 
-	# Le dice al navegador que este sitio solo se use por HTTPS.
-	header Strict-Transport-Security "max-age=31536000"
+	# Le dice al navegador que este sitio solo se use por HTTPS. (En pruebas locales se pone HSTS_MAX_AGE=0 en el .env,
+	# para que el navegador no recuerde "localhost" como solo-HTTPS y no afecte a tus otros proyectos locales.)
+	header Strict-Transport-Security "max-age={$HSTS_MAX_AGE:31536000}"
 
 	reverse_proxy api:8080
 }

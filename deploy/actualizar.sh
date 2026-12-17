@@ -4,7 +4,7 @@
 set -eu
 
 echo "1/4 Respaldo de la base de datos..."
-docker compose exec -T respaldos sh /respaldar.sh una-vez
+docker compose exec -T respaldos sh /scripts/respaldar.sh una-vez
 
 echo "2/4 Descargando la versión nueva..."
 git pull --ff-only
