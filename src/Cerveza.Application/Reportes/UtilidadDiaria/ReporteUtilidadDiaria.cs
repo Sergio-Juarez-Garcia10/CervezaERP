@@ -23,7 +23,7 @@ public sealed record VentaPorPresentacion(
 
 /// <param name="TotalCompras">Lo que se gastó en compras ese día (informativo; no se resta de la utilidad).</param>
 /// <param name="Utilidad">Utilidad bruta: lo vendido menos el costo de lo vendido.</param>
-/// <param name="GastosOperativos">Gastos del negocio ese día (renta, luz, sueldos...). No incluye retiros del dueño.</param>
+/// <param name="GastosOperativos">Gastos del negocio ese día (renta, luz, sueldos...). No incluye retiros del dueño ni pagos de compras.</param>
 /// <param name="UtilidadNeta">Utilidad bruta menos gastos operativos.</param>
 public sealed record ReporteUtilidadDiaria(
     DateOnly Fecha,

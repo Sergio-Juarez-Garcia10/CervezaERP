@@ -270,6 +270,7 @@ export type CategoriaGasto =
   | 'IMPUESTOS'
   | 'INSUMOS'
   | 'OTROS'
+  | 'PAGO_COMPRA'
   | 'RETIRO_DUENO';
 
 export interface RegistrarGastoSolicitud {

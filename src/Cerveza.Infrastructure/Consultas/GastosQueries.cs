@@ -29,7 +29,10 @@ internal class GastosQueries : IGastosQueries
         hastaUtc = hastaUtc.ToUniversalTime();
 
         return await _db.Gastos.AsNoTracking()
-            .Where(g => !g.Anulado && g.Categoria != CategoriasGasto.RetiroDueno && g.Fecha >= desdeUtc && g.Fecha < hastaUtc)
+            .Where(g => !g.Anulado
+                && g.Categoria != CategoriasGasto.RetiroDueno
+                && g.Categoria != CategoriasGasto.PagoCompra
+                && g.Fecha >= desdeUtc && g.Fecha < hastaUtc)
             .SumAsync(g => g.Monto, ct);
     }
 

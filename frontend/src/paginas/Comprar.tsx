@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { mensajeDe } from '../api/cliente';
 import { listarProductos, registrarCompra } from '../api/servicios';
 import type { RegistrarCompraResultado } from '../api/tipos';
@@ -209,6 +210,13 @@ export default function Comprar() {
                 </li>
               ))}
             </ul>
+          </Aviso>
+        )}
+
+        {resultado && (
+          <Aviso tipo="info">
+            ¿Pagaste con efectivo de la caja? Regístralo en <Link to="/gastos">Gastos</Link> como «Pago de compra de mercancía» para
+            que el corte de caja cuadre.
           </Aviso>
         )}
       </aside>

@@ -251,14 +251,17 @@ Ejecuta `db/006_gastos.sql` antes de usarlo. En la pantalla **Gastos** o con la 
 - `GET /api/gastos?desde=2026-12-01&hasta=2026-12-31&categoria=RENTA&incluirAnulados=true` (por defecto, el mes en curso).
 - `POST /api/gastos/{id}/anular` `{ "motivo": "..." }`
 
-Categorías: `RENTA`, `SERVICIOS`, `SUELDOS`, `TRANSPORTE`, `MANTENIMIENTO`, `PUBLICIDAD`, `IMPUESTOS`, `INSUMOS`, `OTROS` y `RETIRO_DUENO`.
+Categorías: `RENTA`, `SERVICIOS`, `SUELDOS`, `TRANSPORTE`, `MANTENIMIENTO`, `PUBLICIDAD`, `IMPUESTOS`, `INSUMOS`, `OTROS`, `PAGO_COMPRA` y `RETIRO_DUENO`.
 
 **Reglas**
 
-- **Gastos de operación** (todas las categorías menos `RETIRO_DUENO`): restan a la utilidad. El reporte muestra utilidad bruta,
+- **Gastos de operación** (todas las categorías menos `RETIRO_DUENO` y `PAGO_COMPRA`): restan a la utilidad. El reporte muestra utilidad bruta,
   gastos de operación y **utilidad neta**.
 - **Retiro del dueño:** baja el efectivo de la caja (se descuenta en el corte) pero **no** es un gasto del negocio: no resta a la utilidad.
 - **Las compras de inventario no son gastos:** se registran en Compras; son inversión en mercancía y la utilidad ya descuenta su costo al vender.
+- **Pago de compra de mercancía** (`PAGO_COMPRA`): si pagas una compra con **efectivo de la caja**, regístralo en Gastos con esta categoría.
+  Baja el efectivo esperado del corte (para que la caja cuadre) pero **no** resta a la utilidad (sería descontar la mercancía dos veces).
+  Si la compra se pagó por transferencia o tarjeta, o con dinero de tu bolsillo, no hace falta registrar nada en Gastos.
 - Un gasto **en efectivo** solo se registra dentro del periodo abierto (después del último corte), porque un corte cerrado no se modifica.
   Los gastos por transferencia o tarjeta pueden tener una fecha anterior.
 - Un gasto no se borra: se **anula** con un motivo (queda quién y cuándo). Los anulados no cuentan en ningún total.

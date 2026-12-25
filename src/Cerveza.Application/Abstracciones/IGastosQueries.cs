@@ -8,7 +8,7 @@ public interface IGastosQueries
     /// <summary>Gastos y retiros pagados en efectivo (todas las categorías): lo que baja el efectivo de la caja.</summary>
     Task<decimal> TotalEfectivoAsync(DateTimeOffset desdeUtc, DateTimeOffset hastaUtc, CancellationToken ct = default);
 
-    /// <summary>Gastos de operación (cualquier método de pago, sin retiros del dueño): lo que resta a la utilidad.</summary>
+    /// <summary>Gastos de operación (cualquier método de pago, sin retiros del dueño ni pagos de compras): lo que resta a la utilidad.</summary>
     Task<decimal> TotalOperativoAsync(DateTimeOffset desdeUtc, DateTimeOffset hastaUtc, CancellationToken ct = default);
 
     Task<IReadOnlyList<GastoResumen>> ListarAsync(

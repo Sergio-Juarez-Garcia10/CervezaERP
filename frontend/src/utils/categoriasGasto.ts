@@ -10,6 +10,7 @@ export const CATEGORIAS_GASTO: { valor: CategoriaGasto; texto: string }[] = [
   { valor: 'IMPUESTOS', texto: 'Impuestos y permisos' },
   { valor: 'INSUMOS', texto: 'Insumos (hielo, bolsas, limpieza)' },
   { valor: 'OTROS', texto: 'Otros gastos' },
+  { valor: 'PAGO_COMPRA', texto: 'Pago de compra de mercancía (sale de la caja; no es gasto)' },
   { valor: 'RETIRO_DUENO', texto: 'Retiro del dueño (no es gasto del negocio)' }
 ];
 

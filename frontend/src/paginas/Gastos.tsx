@@ -23,8 +23,12 @@ export default function Gastos() {
   const { datos: gastos, error, cargando, recargar } = useCargar(cargar);
 
   const vigentes = (gastos ?? []).filter((g) => !g.anulado);
-  const operativos = vigentes.filter((g) => g.categoria !== 'RETIRO_DUENO').reduce((s, g) => s + g.monto, 0);
+  // Pagos de compras y retiros del dueño bajan la caja, pero no son gastos de operación.
+  const operativos = vigentes
+    .filter((g) => g.categoria !== 'RETIRO_DUENO' && g.categoria !== 'PAGO_COMPRA')
+    .reduce((s, g) => s + g.monto, 0);
   const retiros = vigentes.filter((g) => g.categoria === 'RETIRO_DUENO').reduce((s, g) => s + g.monto, 0);
+  const pagosCompras = vigentes.filter((g) => g.categoria === 'PAGO_COMPRA').reduce((s, g) => s + g.monto, 0);
   const efectivo = vigentes.filter((g) => g.metodoPago === 'Efectivo').reduce((s, g) => s + g.monto, 0);
 
   return (
@@ -73,6 +77,11 @@ export default function Gastos() {
               <span className="tarjeta-titulo">Gastos de operación</span>
               <strong className="tarjeta-valor">{formatoMoneda(operativos)}</strong>
               <span className="texto-suave">Resta a la utilidad</span>
+            </div>
+            <div className="tarjeta">
+              <span className="tarjeta-titulo">Pagos de compras</span>
+              <strong className="tarjeta-valor">{formatoMoneda(pagosCompras)}</strong>
+              <span className="texto-suave">No resta a la utilidad</span>
             </div>
             <div className="tarjeta">
               <span className="tarjeta-titulo">Retiros del dueño</span>

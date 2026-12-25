@@ -54,6 +54,27 @@ public class GastoDominioTests
     }
 
     [Fact]
+    public void El_pago_de_una_compra_baja_la_caja_pero_no_es_un_gasto_de_operacion()
+    {
+        // Si contara como gasto, el costo de la mercancía se restaría dos veces: al comprarla y al venderla.
+        Assert.True(CategoriasGasto.EsValida(CategoriasGasto.PagoCompra));
+        Assert.False(CategoriasGasto.EsOperativa(CategoriasGasto.PagoCompra));
+
+        var gasto = Gasto.Crear(Ahora, "pago_compra", "Pago de 3 charolas", 1200m, MetodoPago.Efectivo, "Distribuidora", null, 5);
+        Assert.Equal("PAGO_COMPRA", gasto.Categoria);
+    }
+
+    [Fact]
+    public void Solo_las_categorias_de_operacion_restan_a_la_utilidad()
+    {
+        var operativas = CategoriasGasto.Todas.Where(CategoriasGasto.EsOperativa).ToList();
+
+        Assert.Equal(9, operativas.Count); // todas menos RETIRO_DUENO y PAGO_COMPRA
+        Assert.False(operativas.Contains(CategoriasGasto.PagoCompra));
+        Assert.False(operativas.Contains(CategoriasGasto.RetiroDueno));
+    }
+
+    [Fact]
     public void Anular_exige_motivo_y_solo_se_puede_una_vez()
     {
         var gasto = Crear();

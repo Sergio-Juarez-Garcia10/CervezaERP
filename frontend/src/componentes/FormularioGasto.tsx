@@ -123,6 +123,13 @@ export function FormularioGasto({ alRegistrar }: Props) {
         </label>
       )}
 
+      {categoria === 'PAGO_COMPRA' && (
+        <Aviso tipo="info">
+          Úsalo cuando pagues mercancía con efectivo de la caja. Baja el efectivo (se descuenta en el corte), pero no resta a la
+          utilidad: el costo de la mercancía ya se descuenta al venderla. La compra en sí se registra aparte, en Compras.
+        </Aviso>
+      )}
+
       {categoria === 'RETIRO_DUENO' && (
         <Aviso tipo="info">
           Un retiro del dueño baja el efectivo de la caja (se descuenta en el corte), pero no cuenta como gasto del negocio: no resta a la utilidad.
